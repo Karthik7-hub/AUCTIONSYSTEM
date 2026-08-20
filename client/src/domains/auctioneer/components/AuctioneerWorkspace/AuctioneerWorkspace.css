@@ -1,0 +1,73 @@
+/* ============================================
+   AUCTIONEER WORKSPACE ROOT LAYOUT
+   ============================================ */
+
+.auctioneer-workspace,
+.admin-live-page {
+  height: 100vh;
+  display: flex;
+  background-color: var(--bg-base);
+  overflow: hidden;
+}
+
+.auctioneer-workspace__main-content,
+.admin-live-page__main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  position: relative;
+  width: 100%;
+  padding: 4.5rem 1.75rem 1.75rem 1.75rem;
+}
+
+.live-console-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Floating Menu Toggle (Spaced comfortably vertically per spec) */
+.auctioneer-workspace__menu-toggle,
+.admin-live-page__menu-toggle {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 50;
+  display: flex;
+}
+
+.auctioneer-workspace__menu-toggle button,
+.admin-live-page__menu-toggle button {
+  width: 42px;
+  height: 42px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  color: var(--text-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.auctioneer-workspace__menu-toggle button:hover,
+.admin-live-page__menu-toggle button:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+/* Responsive Padding on smaller screens */
+@media (max-width: 768px) {
+  .auctioneer-workspace__main-content,
+  .admin-live-page__main-content {
+    padding: 4rem 1rem 1rem 1rem;
+  }
+}

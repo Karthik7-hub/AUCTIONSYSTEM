@@ -1,13 +1,23 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, Routes, Route, Navigate } from 'react-router-dom';
-import io from 'socket.io-client';
+
 import Login from '@pages/Auctioneer/Login/Login';
-import SetupDashboard from '@pages/Auctioneer/SetupDashboard';
-import AuctioneerControls from '@pages/Auctioneer/AuctioneerControls';
-import ViewerScreen from '@pages/Viewer';
-import { API_URL } from '@config/api';
+import AuctioneerSetupPage from '@pages/Auctioneer/AuctioneerSetupPage';
+import AuctioneerLivePage from '@pages/Auctioneer/AuctioneerLivePage';
+import ViewerPage from '@pages/Viewer/ViewerPage';
+
 import { getAuctionInit } from '@domains/auction';
-import { verifyStoredToken, getAccessToken, clearTokens } from '@services/auth.service';
+import {
+    verifyStoredToken,
+    verifyStoredSuperAdminToken,
+    getAccessToken,
+    getSuperAdminAccessToken,
+    clearTokens
+} from '@domains/authentication';
+
+import { createSocketClient, SOCKET_EVENTS } from '@services/socket';
+import { localStore, getAccessTokenKey, getRefreshTokenKey } from '@services/storage';
+import Loader from '@shared/components/Loader';
 
 // Auth guard: redirects to login sub-route if not authenticated
 function ProtectedRoute({ isAuthenticated, slug, children }) {
@@ -28,39 +38,33 @@ export default function AuctionLayout() {
     const [liveState, setLiveState] = useState({ currentBid: 0, leadingTeamId: null, currentPlayerId: null, status: 'IDLE' });
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [config, setConfig] = useState({ categories: [], roles: [] });
-    const [actualId, setActualId] = useState(null);
-    const [notFound, setNotFound] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    const [isNotFound, setIsNotFound] = useState(false);
+    const [actualId, setActualId] = useState(null);
+    const lastSeenVersion = useRef(0);
 
-    // Auto-canonicalize URL: replace raw MongoDB ObjectId with clean human-readable slug in address bar
+    // Auto-canonicalize URL in browser address bar without triggering React Router re-fetch loops
     useEffect(() => {
         if (config?.slug && auctionId !== config.slug) {
             const currentPath = window.location.pathname;
             if (currentPath.includes(`/auction/${auctionId}`)) {
                 const newPath = currentPath.replace(`/auction/${auctionId}`, `/auction/${config.slug}`);
-                navigate(newPath, { replace: true });
+                window.history.replaceState(null, '', newPath);
             }
         }
-    }, [config?.slug, auctionId, navigate]);
+    }, [config?.slug, auctionId]);
 
     // Memoize the array conversions so children get stable array references and only re-render when needed
     const teams = useMemo(() => Object.values(teamsById), [teamsById]);
-    const players = useMemo(() => 
-        orderedPlayerIds.map(id => playersById[id]).filter(Boolean), 
+    const players = useMemo(() =>
+        orderedPlayerIds.map(id => playersById[id]).filter(Boolean),
         [orderedPlayerIds, playersById]
     );
 
     const data = useMemo(() => ({ teams, players }), [teams, players]);
 
     useEffect(() => {
-        const newSocket = io(API_URL, {
-            transports: ['polling', 'websocket'],
-            reconnection: true,
-            reconnectionAttempts: 20,
-            reconnectionDelay: 1000,
-            reconnectionDelayMax: 5000,
-            timeout: 30000
-        });
+        const newSocket = createSocketClient();
         setSocket(newSocket);
 
         const loadData = async () => {
@@ -68,7 +72,7 @@ export default function AuctionLayout() {
                 const res = await getAuctionInit(auctionId);
                 const initTeams = res.data.teams || [];
                 const initPlayers = res.data.players || [];
-                
+
                 // Normalize Teams
                 const tMap = {};
                 initTeams.forEach(t => { tMap[t._id] = t; });
@@ -80,12 +84,16 @@ export default function AuctionLayout() {
                 setPlayersById(pMap);
                 setOrderedPlayerIds(initPlayers.map(p => p._id));
 
-                if (res.data.liveState) setLiveState(res.data.liveState);
+                if (res.data.liveState) {
+                    setLiveState(res.data.liveState);
+                    if (typeof res.data.liveState.version === 'number') {
+                        lastSeenVersion.current = res.data.liveState.version;
+                    }
+                }
                 if (res.data.config) {
                     setConfig(res.data.config);
                     const resolvedId = res.data.config._id;
                     setActualId(resolvedId);
-                    newSocket.emit('join_auction', resolvedId);
 
                     // Set global context for http interceptor
                     window.__auctionId = resolvedId;
@@ -93,27 +101,32 @@ export default function AuctionLayout() {
                     // If the user navigated by slug, tokens are stored under the slug key.
                     // Migrate them to the ObjectId key so verifyStoredToken can find them.
                     if (auctionId !== resolvedId) {
-                        const slugAccessToken = localStorage.getItem(`access_token_${auctionId}`);
-                        const slugRefreshToken = localStorage.getItem(`refresh_token_${auctionId}`);
+                        const slugAccessToken = localStore.getString(getAccessTokenKey(auctionId));
+                        const slugRefreshToken = localStore.getString(getRefreshTokenKey(auctionId));
                         if (slugAccessToken) {
-                            localStorage.setItem(`access_token_${resolvedId}`, slugAccessToken);
-                            localStorage.setItem(`refresh_token_${resolvedId}`, slugRefreshToken);
+                            localStore.set(getAccessTokenKey(resolvedId), slugAccessToken);
+                            localStore.set(getRefreshTokenKey(resolvedId), slugRefreshToken);
                         }
                     }
 
-                    // Verify JWT token with server
+                    // Verify JWT token with server (Host token or Super Admin token)
                     try {
                         await verifyStoredToken(resolvedId);
                         setIsAuthenticated(true);
                     } catch {
-                        clearTokens(resolvedId);
-                        setIsAuthenticated(false);
+                        try {
+                            await verifyStoredSuperAdminToken();
+                            setIsAuthenticated(true);
+                        } catch {
+                            clearTokens(resolvedId);
+                            setIsAuthenticated(false);
+                        }
                     }
                 }
-                setNotFound(false);
+                setIsNotFound(false);
             } catch (err) {
                 console.error('Auction not found:', err);
-                setNotFound(true);
+                setIsNotFound(true);
             } finally {
                 setIsLoading(false);
             }
@@ -122,11 +135,11 @@ export default function AuctionLayout() {
         loadData();
 
         // --- GRANULAR EVENT LISTENERS FOR O(1) INCREMENTAL SYNC ---
-        newSocket.on('team_updated', ({ team }) => {
+        newSocket.on(SOCKET_EVENTS.TEAM_UPDATED, ({ team }) => {
             setTeamsById(prev => ({ ...prev, [team._id]: team }));
         });
 
-        newSocket.on('team_deleted', ({ teamId, resetPlayerIds }) => {
+        newSocket.on(SOCKET_EVENTS.TEAM_DELETED, ({ teamId, resetPlayerIds }) => {
             setTeamsById(prev => {
                 const copy = { ...prev };
                 delete copy[teamId];
@@ -145,46 +158,69 @@ export default function AuctionLayout() {
             }
         });
 
-        newSocket.on('player_added', ({ player }) => {
+        newSocket.on(SOCKET_EVENTS.PLAYER_UPDATED, ({ player }) => {
             setPlayersById(prev => ({ ...prev, [player._id]: player }));
             setOrderedPlayerIds(prev => prev.includes(player._id) ? prev : [...prev, player._id]);
         });
 
-        newSocket.on('player_updated', ({ player }) => {
-            setPlayersById(prev => ({ ...prev, [player._id]: player }));
-        });
-
-        newSocket.on('player_deleted', ({ playerId }) => {
+        newSocket.on(SOCKET_EVENTS.PLAYER_DELETED, ({ playerId, updatedTeam }) => {
             setPlayersById(prev => {
                 const copy = { ...prev };
                 delete copy[playerId];
                 return copy;
             });
             setOrderedPlayerIds(prev => prev.filter(id => id !== playerId));
+            if (updatedTeam) {
+                setTeamsById(prev => ({ ...prev, [updatedTeam._id]: updatedTeam }));
+            }
         });
 
-        newSocket.on('players_reordered', ({ playerIds }) => {
-            setOrderedPlayerIds(playerIds);
+        newSocket.on(SOCKET_EVENTS.AUCTION_STATE, (newLiveState) => {
+            if (newLiveState) {
+                if (typeof newLiveState.version === 'number') {
+                    if (newLiveState.version < lastSeenVersion.current) {
+                        return; // Drop stale or out-of-order event
+                    }
+                    lastSeenVersion.current = newLiveState.version;
+                }
+                setLiveState(newLiveState);
+            }
         });
 
-        newSocket.on('player_reset', ({ playerId }) => {
-            setPlayersById(prev => {
-                if (!prev[playerId]) return prev;
-                return { ...prev, [playerId]: { ...prev[playerId], isSold: false, soldTo: null, soldPrice: 0 } };
-            });
+        newSocket.on(SOCKET_EVENTS.PRESENCE_UPDATE, ({ viewerCount }) => {
+            setLiveState(prev => prev ? ({ ...prev, viewerCount }) : prev);
         });
 
-        newSocket.on('auction_state', (newLiveState) => {
-            setLiveState(newLiveState);
-        });
-
-        newSocket.on('player_sold', ({ player, team }) => {
+        newSocket.on(SOCKET_EVENTS.PLAYER_SOLD, ({ player, team }) => {
             if (player) setPlayersById(prev => ({ ...prev, [player._id]: player }));
             if (team) setTeamsById(prev => ({ ...prev, [team._id]: team }));
         });
 
-        newSocket.on('data_refreshed', () => {
-            loadData();
+        newSocket.on(SOCKET_EVENTS.DATA_REFRESHED, ({ teams: refreshedTeams, players: refreshedPlayers } = {}) => {
+            if (refreshedTeams && refreshedPlayers) {
+                const tMap = {};
+                refreshedTeams.forEach(t => { tMap[t._id] = t; });
+                setTeamsById(tMap);
+
+                const pMap = {};
+                refreshedPlayers.forEach(p => { pMap[p._id] = p; });
+                setPlayersById(pMap);
+                setOrderedPlayerIds(refreshedPlayers.map(p => p._id));
+            } else {
+                getAuctionInit(auctionId).then(res => {
+                    if (res.data.teams) {
+                        const tMap = {};
+                        res.data.teams.forEach(t => { tMap[t._id] = t; });
+                        setTeamsById(tMap);
+                    }
+                    if (res.data.players) {
+                        const pMap = {};
+                        res.data.players.forEach(p => { pMap[p._id] = p; });
+                        setPlayersById(pMap);
+                        setOrderedPlayerIds(res.data.players.map(p => p._id));
+                    }
+                }).catch(err => console.error("Error refreshing data:", err));
+            }
         });
 
         return () => newSocket.disconnect();
@@ -197,7 +233,7 @@ export default function AuctionLayout() {
 
         const handleConnect = () => {
             if (actualId) {
-                socket.emit('join_auction', actualId);
+                socket.emit(SOCKET_EVENTS.JOIN_AUCTION, actualId);
             }
         };
 
@@ -205,22 +241,19 @@ export default function AuctionLayout() {
             handleConnect();
         }
 
-        socket.on('connect', handleConnect);
+        socket.on(SOCKET_EVENTS.CONNECT, handleConnect);
         return () => {
-            socket.off('connect', handleConnect);
+            socket.off(SOCKET_EVENTS.CONNECT, handleConnect);
         };
     }, [socket, actualId]);
 
     // Still connecting / loading
     if (!socket || isLoading) return (
-        <div className="connecting-wrapper">
-            <div className="spinner"></div>
-            <div>Connecting to Auction Arena...</div>
-        </div>
+        <Loader fullScreen message="Entering Auction Arena..." />
     );
 
     // Invalid auction ID — redirect to landing and clear URL
-    if (notFound) {
+    if (isNotFound) {
         return <Navigate to="/" replace />;
     }
 
@@ -231,6 +264,7 @@ export default function AuctionLayout() {
         if (actualId) clearTokens(actualId);
         if (auctionId) clearTokens(auctionId);
         if (config?.slug) clearTokens(config.slug);
+        window.__auctionId = null;
         setIsAuthenticated(false);
         navigate(`/auction/${displaySlug}/login`);
     };
@@ -241,7 +275,7 @@ export default function AuctionLayout() {
         <Routes>
             <Route
                 path="/"
-                element={<ViewerScreen {...sharedProps} isAuthenticated={isAuthenticated} />}
+                element={<ViewerPage {...sharedProps} isAuthenticated={isAuthenticated} />}
             />
 
             <Route path="login" element={<Login auctionId={targetId} isAuthenticated={isAuthenticated} setIsAuthenticated={setIsAuthenticated} config={config} />} />
@@ -250,7 +284,7 @@ export default function AuctionLayout() {
                 path="setup"
                 element={
                     <ProtectedRoute isAuthenticated={isAuthenticated} slug={displaySlug}>
-                        <SetupDashboard {...sharedProps} onLogout={handleLogout} onRefresh={() => socket.emit('data_update', { auctionId: targetId, token: getAccessToken(targetId) })} />
+                        <AuctioneerSetupPage {...sharedProps} onLogout={handleLogout} onRefresh={() => socket.emit(SOCKET_EVENTS.DATA_UPDATE, { auctionId: targetId, token: getAccessToken(targetId) || getSuperAdminAccessToken() })} />
                     </ProtectedRoute>
                 }
             />
@@ -259,7 +293,7 @@ export default function AuctionLayout() {
                 path="live"
                 element={
                     <ProtectedRoute isAuthenticated={isAuthenticated} slug={displaySlug}>
-                        <AuctioneerControls {...sharedProps} socket={socket} />
+                        <AuctioneerLivePage {...sharedProps} socket={socket} />
                     </ProtectedRoute>
                 }
             />

@@ -1,33 +1,55 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, Zap } from 'lucide-react';
-import { verifySuperAdminPassword, setSuperAdminTokens } from '@services/auth.service';
+import {
+    verifySuperAdminPassword,
+    setSuperAdminTokens,
+    verifyStoredSuperAdminToken
+} from '@domains/authentication';
 import Button from '@shared/components/Button';
 import Input from '@shared/components/Input';
+import Loader from '@shared/components/Loader';
 import './Login.css';
 
-export default function Login() {
+export default function SuperAdminLoginPage() {
     const navigate = useNavigate();
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [isCheckingSession, setIsCheckingSession] = useState(true);
+
+    // Auto-check stored JWT session on mount: if valid, skip passcode prompt
+    useEffect(() => {
+        verifyStoredSuperAdminToken()
+            .then(() => {
+                navigate('/super-admin/dashboard', { replace: true });
+            })
+            .catch(() => {
+                // No valid token stored — stay on login form
+                setIsCheckingSession(false);
+            });
+    }, [navigate]);
 
     const handleLogin = async (e) => {
         e.preventDefault();
         setIsLoading(true);
+        setError('');
         try {
             const res = await verifySuperAdminPassword(password);
             if (res.data.success) {
-                // Store JWT tokens — NOT a boolean flag
                 setSuperAdminTokens(res.data.accessToken, res.data.refreshToken);
                 navigate('/super-admin/dashboard');
             }
         } catch (err) {
-            setError('Access Denied');
+            setError(err.response?.data?.error || 'Access Denied: Invalid Master Key');
         } finally {
             setIsLoading(false);
         }
     };
+
+    if (isCheckingSession) {
+        return <Loader fullScreen message="Verifying session..." />;
+    }
 
     return (
         <div className="super-login-wrapper theme-dark">

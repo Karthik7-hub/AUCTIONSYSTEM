@@ -1,0 +1,71 @@
+/* ============================================
+   OVERVIEW DASHBOARD ROOT LAYOUT SHELL
+   ============================================ */
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  max-width: 84rem;
+  margin: 0 auto;
+}
+
+/* ——— Workspace Layout ——— */
+.dashboard__workspace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .dashboard__workspace {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr 1fr;
+    align-items: start;
+  }
+}
+
+.dashboard__col-left,
+.dashboard__col-mid,
+.dashboard__col-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-width: 0;
+}
+
+/* ——— Card Container Wrapper ——— */
+.dashboard__card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.dashboard__card-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dashboard__title {
+  font-size: var(--text-sub);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.dashboard__subtitle-badge {
+  font-size: var(--text-micro);
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
+  background-color: var(--bg-elevated);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+}

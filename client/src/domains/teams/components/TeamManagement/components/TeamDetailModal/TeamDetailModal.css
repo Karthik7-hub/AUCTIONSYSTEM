@@ -1,0 +1,94 @@
+/* ============================================
+   TEAM DETAIL MODAL ROOT FRAME & HEADER
+   ============================================ */
+
+.team-edit-modal-container {
+  overflow: hidden;
+}
+
+.team-edit-modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.team-edit-modal__header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.team-edit-modal__logo {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-xl);
+  background-color: var(--team-color, var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.team-edit-modal__logo-text {
+  font-size: var(--text-sub);
+  font-weight: var(--weight-bold);
+  color: #ffffff;
+}
+
+.team-edit-modal__details {
+  display: flex;
+  flex-direction: column;
+}
+
+.team-edit-modal__title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.team-edit-modal__name {
+  font-size: var(--text-card);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.team-edit-modal__toggle-stats-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-fast);
+}
+
+.team-edit-modal__toggle-stats-btn:hover {
+  color: var(--accent);
+}
+
+.team-edit-modal__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-2) 0;
+}
+
+.team-edit-modal__edit-form {
+  padding-top: var(--sp-2);
+}
+
+.team-edit-modal__form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}

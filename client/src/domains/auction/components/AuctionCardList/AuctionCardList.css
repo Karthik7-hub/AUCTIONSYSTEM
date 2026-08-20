@@ -1,0 +1,51 @@
+/* ============================================
+   AUCTION CARD LIST & GRID STYLES
+   ============================================ */
+
+.auction-card-list,
+.super-nav-bar {
+  display: flex;
+  flex-direction: row;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-8);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.auction-card-list .search-wrapper,
+.super-nav-bar .search-wrapper {
+  min-width: 280px;
+  flex: 1;
+}
+
+.super-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-4);
+}
+
+@media (min-width: 768px) {
+  .super-dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .super-dashboard-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.super-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-16) var(--sp-6);
+  text-align: center;
+  background-color: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-2xl);
+  color: var(--text-muted);
+  gap: var(--sp-2);
+}

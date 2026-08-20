@@ -21,7 +21,7 @@ body {
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-size: var(--text-body);
   line-height: 1.6;
 }
@@ -65,10 +65,9 @@ h1, h2, h3, h4, h5, h6 {
 .no-scrollbar { -ms-overflow-style: none !important; scrollbar-width: none !important; }
 
 /* ============================================
-   THEME OVERRIDES — force unified dark
+   THEME STYLES
    ============================================ */
 
-/* Everything uses the same dark theme regardless of .theme-light / .theme-dark class */
 .theme-light,
 .theme-dark {
   background-color: var(--bg-base);

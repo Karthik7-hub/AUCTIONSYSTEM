@@ -8,7 +8,7 @@ const TeamSchema = new mongoose.Schema({
     color: String,
     logoText: { type: String, default: '' },
     players: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Player' }]
-});
+}, { timestamps: true });
 
 TeamSchema.index({ auctionId: 1 });
 

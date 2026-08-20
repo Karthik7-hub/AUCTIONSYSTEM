@@ -3,15 +3,13 @@
         "baseUrl": ".",
         "paths": {
             "@/*": ["src/*"],
-            "@components/*": ["src/components/*"],
+            "@app/*": ["src/app/*"],
             "@pages/*": ["src/pages/*"],
             "@layouts/*": ["src/layouts/*"],
             "@services/*": ["src/services/*"],
+            "@domains/*": ["src/domains/*"],
             "@styles/*": ["src/styles/*"],
             "@config/*": ["src/config/*"],
-            "@constants/*": ["src/constants/*"],
-            "@hooks/*": ["src/hooks/*"],
-            "@utils/*": ["src/utils/*"],
             "@shared/*": ["src/shared/*"]
         }
     },

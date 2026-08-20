@@ -1,0 +1,7 @@
+/* ============================================
+   UNSOLD VIEW (RECALL POOL PLAYERS)
+   ============================================ */
+
+.sidebar__card--unsold {
+  border: 1px solid var(--border);
+}

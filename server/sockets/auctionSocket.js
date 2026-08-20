@@ -12,77 +12,99 @@ const registerAuctionSockets = (io) => {
             socket.join(idStr);
             const state = await AuctionEngine.initializeRoom(idStr);
             
-            // Increment room viewers tracking count
-            AuctionEngine.incrementViewerCount(idStr);
+            // Server-derived presence count from actual room size
+            const roomSize = io.sockets.adapter.rooms.get(idStr)?.size || 1;
 
             socket.emit('auction_state', {
+                version: state.version,
                 currentBid: state.currentBid,
                 leadingTeamId: state.leadingTeamId,
                 currentPlayerId: state.currentPlayerId,
                 status: state.status,
-                bidHistory: state.bidHistory
+                bidHistory: state.bidHistory,
+                timestamp: Date.now()
             });
+
+            io.to(idStr).emit('presence_update', { viewerCount: roomSize });
         });
 
-        // Reconnect synchronization event loop sync
-        socket.on('sync_request', ({ auctionId, lastVersion }) => {
-            if (!auctionId || typeof lastVersion !== 'number') return;
-            const idStr = String(auctionId);
-            const missed = AuctionEngine.getMissedEvents(idStr, lastVersion);
-            if (missed) {
-                socket.emit('sync_response', { type: 'DELTA', events: missed });
-            } else {
-                socket.emit('sync_response', { type: 'FULL', snapshot: AuctionEngine.getRoomSnapshot(idStr) });
-            }
-        });
-
-        // Connection teardown hook
+        // Connection teardown hook with room-derived presence calculation
         socket.on('disconnecting', () => {
             const rooms = Array.from(socket.rooms);
             rooms.forEach(room => {
                 const roomStr = String(room);
-                if (AuctionEngine.rooms.has(roomStr)) {
-                    AuctionEngine.decrementViewerCount(roomStr);
+                if (roomStr !== socket.id) {
+                    const currentSize = io.sockets.adapter.rooms.get(roomStr)?.size || 1;
+                    const newSize = Math.max(0, currentSize - 1);
+                    io.to(roomStr).emit('presence_update', { viewerCount: newSize });
                 }
             });
         });
 
-        // --- ADMIN SOCKET EVENTS (JWT protected) ---
+        // --- ADMIN SOCKET EVENTS (JWT protected with Auction-ID Authorization) ---
 
         socket.on('start_player', async ({ auctionId, playerId, basePrice, token }) => {
-            if (!auctionId || !playerId || !token || !verifySocketToken(token)) return;
+            if (!auctionId || !playerId || !token) return;
             const idStr = String(auctionId);
-            const state = await AuctionEngine.initializeRoom(idStr);
-            const cachedPlayer = state.players.get(playerId);
-            const actualBasePrice = cachedPlayer ? cachedPlayer.basePrice : (basePrice || 20);
-            state.currentBid = actualBasePrice;
-            state.leadingTeamId = null;
-            state.currentPlayerId = playerId;
-            state.status = 'ACTIVE';
-            state.bidHistory = [];
-            state.version += 1;
-
-            // Reset sold/unsold flags if player was previously unsold or sold
-            if (cachedPlayer && (cachedPlayer.isUnsold || cachedPlayer.isSold)) {
-                cachedPlayer.isUnsold = false;
-                cachedPlayer.isSold = false;
-                cachedPlayer.soldTo = null;
-                cachedPlayer.soldPrice = 0;
-                cachedPlayer.soldAt = null;
+            const authPayload = verifySocketToken(token, idStr);
+            if (!authPayload) {
+                socket.emit('error', 'Unauthorized: Invalid token or auction mismatch');
+                return;
             }
 
-            io.to(idStr).emit('auction_state', {
-                currentBid: state.currentBid,
-                leadingTeamId: state.leadingTeamId,
-                currentPlayerId: state.currentPlayerId,
-                status: state.status,
-                bidHistory: state.bidHistory
-            });
-
             try {
+                const state = await AuctionEngine.initializeRoom(idStr);
+                const cachedPlayer = state.players.get(String(playerId));
+                const actualBasePrice = cachedPlayer ? cachedPlayer.basePrice : (basePrice || 20);
+
+                // If player was previously sold, refund previous buyer
+                if (cachedPlayer && cachedPlayer.isSold && cachedPlayer.soldTo) {
+                    const prevTeamId = String(cachedPlayer.soldTo);
+                    const prevSoldPrice = cachedPlayer.soldPrice || 0;
+                    const prevTeam = state.teams.get(prevTeamId);
+                    if (prevTeam) {
+                        prevTeam.spent = Math.max(0, (prevTeam.spent || 0) - prevSoldPrice);
+                        prevTeam.playerSet.delete(String(playerId));
+                        prevTeam.players = (prevTeam.players || []).filter(p => String(p) !== String(playerId));
+                    }
+                    await Team.findByIdAndUpdate(prevTeamId, {
+                        $inc: { spent: -prevSoldPrice },
+                        $pull: { players: playerId }
+                    });
+                    if (prevTeam) {
+                        io.to(idStr).emit('team_updated', { team: prevTeam });
+                    }
+                }
+
+                state.currentBid = actualBasePrice;
+                state.leadingTeamId = null;
+                state.currentPlayerId = String(playerId);
+                state.status = 'ACTIVE';
+                state.bidHistory = [];
+                state.version += 1;
+
+                if (cachedPlayer) {
+                    cachedPlayer.isUnsold = false;
+                    cachedPlayer.isSold = false;
+                    cachedPlayer.soldTo = null;
+                    cachedPlayer.soldPrice = 0;
+                    cachedPlayer.soldAt = null;
+                    cachedPlayer.bidHistory = [];
+                }
+
+                io.to(idStr).emit('auction_state', {
+                    version: state.version,
+                    currentBid: state.currentBid,
+                    leadingTeamId: state.leadingTeamId,
+                    currentPlayerId: state.currentPlayerId,
+                    status: state.status,
+                    bidHistory: state.bidHistory,
+                    timestamp: Date.now()
+                });
+
                 const updatedPlayer = await Player.findByIdAndUpdate(
                     playerId,
-                    { isSold: false, isUnsold: false, soldTo: null, soldPrice: 0, soldAt: null },
+                    { isSold: false, isUnsold: false, soldTo: null, soldPrice: 0, soldAt: null, bidHistory: [] },
                     { new: true }
                 ).lean();
 
@@ -91,24 +113,31 @@ const registerAuctionSockets = (io) => {
                     io.to(idStr).emit('player_updated', { player: updatedPlayer });
                 }
             } catch (err) {
-                console.error("❌ Error resetting player status on start_player:", err);
+                console.error("❌ Error on start_player:", err.message);
+                socket.emit('error', err.message);
             }
         });
 
         socket.on('place_bid', async ({ auctionId, teamId, amount, token }) => {
             if (!auctionId || !teamId || typeof amount !== 'number' || !token) return;
-            if (!verifySocketToken(token)) return;
-
             const idStr = String(auctionId);
+            const authPayload = verifySocketToken(token, idStr);
+            if (!authPayload) {
+                socket.emit('error', 'Unauthorized: Invalid token or auction mismatch');
+                return;
+            }
+
             try {
                 const state = await AuctionEngine.initializeRoom(idStr);
                 AuctionEngine.placeBid(idStr, teamId, amount);
                 io.to(idStr).emit('auction_state', {
+                    version: state.version,
                     currentBid: state.currentBid,
                     leadingTeamId: state.leadingTeamId,
                     currentPlayerId: state.currentPlayerId,
                     status: state.status,
-                    bidHistory: state.bidHistory
+                    bidHistory: state.bidHistory,
+                    timestamp: Date.now()
                 });
             } catch (err) {
                 socket.emit('error', err.message);
@@ -116,56 +145,94 @@ const registerAuctionSockets = (io) => {
         });
 
         socket.on('undo_bid', async ({ auctionId, token }) => {
-            if (!auctionId || !token || !verifySocketToken(token)) return;
+            if (!auctionId || !token) return;
             const idStr = String(auctionId);
-            const state = await AuctionEngine.initializeRoom(idStr);
-            if (state.bidHistory.length > 0) {
-                const prev = state.bidHistory.pop();
-                state.currentBid = prev.bid;
-                state.leadingTeamId = prev.leader;
-                state.version += 1;
-                io.to(idStr).emit('auction_state', {
-                    currentBid: state.currentBid,
-                    leadingTeamId: state.leadingTeamId,
-                    currentPlayerId: state.currentPlayerId,
-                    status: state.status,
-                    bidHistory: state.bidHistory
-                });
+            const authPayload = verifySocketToken(token, idStr);
+            if (!authPayload) {
+                socket.emit('error', 'Unauthorized: Invalid token or auction mismatch');
+                return;
+            }
+
+            try {
+                const state = await AuctionEngine.initializeRoom(idStr);
+                if (state.bidHistory.length > 0) {
+                    const prev = state.bidHistory.pop();
+                    state.currentBid = prev.bid;
+                    state.leadingTeamId = prev.leader;
+                    state.version += 1;
+                    io.to(idStr).emit('auction_state', {
+                        version: state.version,
+                        currentBid: state.currentBid,
+                        leadingTeamId: state.leadingTeamId,
+                        currentPlayerId: state.currentPlayerId,
+                        status: state.status,
+                        bidHistory: state.bidHistory,
+                        timestamp: Date.now()
+                    });
+                }
+            } catch (err) {
+                socket.emit('error', err.message);
             }
         });
 
         socket.on('toggle_pause', async ({ auctionId, token }) => {
-            if (!auctionId || !token || !verifySocketToken(token)) return;
+            if (!auctionId || !token) return;
             const idStr = String(auctionId);
-            const state = await AuctionEngine.initializeRoom(idStr);
-            state.status = state.status === 'PAUSED' ? 'ACTIVE' : 'PAUSED';
-            state.version += 1;
-            io.to(idStr).emit('auction_state', {
-                currentBid: state.currentBid,
-                leadingTeamId: state.leadingTeamId,
-                currentPlayerId: state.currentPlayerId,
-                status: state.status,
-                bidHistory: state.bidHistory
-            });
+            const authPayload = verifySocketToken(token, idStr);
+            if (!authPayload) {
+                socket.emit('error', 'Unauthorized: Invalid token or auction mismatch');
+                return;
+            }
+
+            try {
+                const state = await AuctionEngine.initializeRoom(idStr);
+                if (state.status === 'PAUSED') {
+                    // Resume to ACTIVE if there is an active player, otherwise IDLE
+                    state.status = state.currentPlayerId ? 'ACTIVE' : 'IDLE';
+                } else {
+                    // Pause the auction room
+                    state.status = 'PAUSED';
+                }
+                state.version += 1;
+                io.to(idStr).emit('auction_state', {
+                    version: state.version,
+                    currentBid: state.currentBid,
+                    leadingTeamId: state.leadingTeamId,
+                    currentPlayerId: state.currentPlayerId,
+                    status: state.status,
+                    bidHistory: state.bidHistory,
+                    timestamp: Date.now()
+                });
+            } catch (err) {
+                socket.emit('error', err.message);
+            }
         });
 
         socket.on('sell_player', async ({ auctionId, token }) => {
-            if (!auctionId || !token || !verifySocketToken(token)) return;
+            if (!auctionId || !token) return;
             const idStr = String(auctionId);
+            const authPayload = verifySocketToken(token, idStr);
+            if (!authPayload) {
+                socket.emit('error', 'Unauthorized: Invalid token or auction mismatch');
+                return;
+            }
+
             try {
                 const state = await AuctionEngine.initializeRoom(idStr);
                 const currentPlayerId = state.currentPlayerId;
                 const leadingTeamId = state.leadingTeamId;
 
-                AuctionEngine.sellPlayer(idStr);
+                await AuctionEngine.sellPlayer(idStr);
 
                 // Broadcast updated live state
                 io.to(idStr).emit('auction_state', {
+                    version: state.version,
                     currentBid: state.currentBid,
                     leadingTeamId: state.leadingTeamId,
                     currentPlayerId: state.currentPlayerId,
                     status: state.status,
-                    bidHistory: state.bidHistory
+                    bidHistory: state.bidHistory,
+                    timestamp: Date.now()
                 });
 
                 // Broadcast updated player and team documents populated from the engine state cache
@@ -174,60 +241,104 @@ const registerAuctionSockets = (io) => {
                     team: state.teams.get(leadingTeamId) 
                 });
             } catch (err) {
-                console.error("❌ Error selling player:", err);
+                console.error("❌ Error selling player:", err.message);
+                socket.emit('error', err.message);
             }
         });
 
         socket.on('unsell_player', async ({ auctionId, token }) => {
-            if (!auctionId || !token || !verifySocketToken(token)) return;
+            if (!auctionId || !token) return;
             const idStr = String(auctionId);
-            const state = await AuctionEngine.initializeRoom(idStr);
-            if (state.currentPlayerId) {
+            const authPayload = verifySocketToken(token, idStr);
+            if (!authPayload) {
+                socket.emit('error', 'Unauthorized: Invalid token or auction mismatch');
+                return;
+            }
+
+            try {
+                const state = await AuctionEngine.initializeRoom(idStr);
+                if (!state || (state.status !== 'ACTIVE' && state.status !== 'PAUSED') || !state.currentPlayerId) {
+                    socket.emit('error', 'No active player in progress to mark unsold');
+                    return;
+                }
+
+                const pId = state.currentPlayerId;
                 state.status = 'UNSOLD';
                 state.version += 1;
+
+                const player = state.players.get(pId);
+                if (player) {
+                    player.isSold = false;
+                    player.isUnsold = true;
+                    player.soldTo = null;
+                    player.soldPrice = 0;
+                    player.soldAt = null;
+                    player.bidHistory = [];
+                }
+
                 io.to(idStr).emit('auction_state', {
+                    version: state.version,
                     currentBid: state.currentBid,
                     leadingTeamId: state.leadingTeamId,
                     currentPlayerId: state.currentPlayerId,
                     status: state.status,
-                    bidHistory: state.bidHistory
+                    bidHistory: state.bidHistory,
+                    timestamp: Date.now()
                 });
-                try {
-                    const updatedPlayer = await Player.findByIdAndUpdate(
-                        state.currentPlayerId, 
-                        { isSold: false, isUnsold: true, soldTo: null, soldPrice: 0, bidHistory: [] }, 
-                        { new: true }
-                    ).lean();
 
-                    // Sync changes back to engine cache
+                const updatedPlayer = await Player.findByIdAndUpdate(
+                    pId, 
+                    { isSold: false, isUnsold: true, soldTo: null, soldPrice: 0, soldAt: null, bidHistory: [] }, 
+                    { new: true }
+                ).lean();
+
+                if (updatedPlayer) {
                     AuctionEngine.addOrUpdatePlayer(idStr, updatedPlayer);
-
                     io.to(idStr).emit('player_updated', { player: updatedPlayer });
-                } catch (err) {
-                    console.error("❌ Error unselling player:", err);
                 }
+            } catch (err) {
+                console.error("❌ Error unselling player:", err.message);
+                socket.emit('error', err.message);
             }
         });
 
         socket.on('reset_round', async ({ auctionId, token }) => {
-            if (!auctionId || !token || !verifySocketToken(token)) return;
+            if (!auctionId || !token) return;
             const idStr = String(auctionId);
-            const state = await AuctionEngine.initializeRoom(idStr);
-            Object.assign(state, { currentBid: 0, leadingTeamId: null, currentPlayerId: null, status: 'IDLE', bidHistory: [] });
-            state.version += 1;
-            io.to(idStr).emit('auction_state', {
-                currentBid: state.currentBid,
-                leadingTeamId: state.leadingTeamId,
-                currentPlayerId: state.currentPlayerId,
-                status: state.status,
-                bidHistory: state.bidHistory
-            });
+            const authPayload = verifySocketToken(token, idStr);
+            if (!authPayload) {
+                socket.emit('error', 'Unauthorized: Invalid token or auction mismatch');
+                return;
+            }
+
+            try {
+                const state = await AuctionEngine.initializeRoom(idStr);
+                Object.assign(state, { currentBid: 0, leadingTeamId: null, currentPlayerId: null, status: 'IDLE', bidHistory: [] });
+                state.version += 1;
+                io.to(idStr).emit('auction_state', {
+                    version: state.version,
+                    currentBid: state.currentBid,
+                    leadingTeamId: state.leadingTeamId,
+                    currentPlayerId: state.currentPlayerId,
+                    status: state.status,
+                    bidHistory: state.bidHistory,
+                    timestamp: Date.now()
+                });
+            } catch (err) {
+                socket.emit('error', err.message);
+            }
         });
 
         // Forced DB refresh to keep clients in sync when a player or team is modified
         socket.on('data_update', async ({ auctionId, token }) => {
-            if (!auctionId || !token || !verifySocketToken(token)) return;
+            if (!auctionId || !token) return;
             const idStr = String(auctionId);
+            const authPayload = verifySocketToken(token, idStr);
+            if (!authPayload) {
+                socket.emit('error', 'Unauthorized: Invalid token or auction mismatch');
+                return;
+            }
+
             try {
                 const [teams, players] = await Promise.all([
                     Team.find({ auctionId: idStr }).lean(),
@@ -248,9 +359,9 @@ const registerAuctionSockets = (io) => {
                     });
                 }
 
-                io.to(idStr).emit('data_refreshed', { teams, players });
+                io.to(idStr).emit('data_refreshed', { teams, players, updatedAt: Date.now() });
             } catch (err) {
-                console.error("❌ Error in data_update socket event:", err);
+                console.error("❌ Error in data_update socket event:", err.message);
             }
         });
     });

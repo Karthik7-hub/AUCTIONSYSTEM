@@ -7,22 +7,25 @@ export default function Modal({ isOpen, onClose, title, children, footer, maxWid
     useEffect(() => {
         if (!isOpen) return;
         
-        // Prevent background scrolling
-        const originalStyle = window.getComputedStyle(document.body).overflow;
+        // Prevent background scrolling on both html and body
+        const originalBodyOverflow = document.body.style.overflow;
+        const originalHtmlOverflow = document.documentElement.style.overflow;
         document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
         
         const handleEsc = (e) => { if (e.key === 'Escape') onClose(); }
         window.addEventListener('keydown', handleEsc);
         
         return () => {
-            document.body.style.overflow = originalStyle;
+            document.body.style.overflow = originalBodyOverflow;
+            document.documentElement.style.overflow = originalHtmlOverflow;
             window.removeEventListener('keydown', handleEsc);
         };
     }, [isOpen, onClose]);
 
     if (!isOpen) return null;
 
-    const currentTheme = theme || 'light';
+    const currentTheme = theme || 'dark';
 
     const modalContent = (
         <div className={`modal-overlay theme-${currentTheme}`} role="dialog" aria-modal="true" onClick={onClose}>

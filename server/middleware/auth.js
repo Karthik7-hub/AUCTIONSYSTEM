@@ -37,12 +37,25 @@ const verifySuperAdminToken = (req, res, next) => {
     }
 };
 
-// Socket helper: verify token from socket event payload
-const verifySocketToken = (token) => {
+// Socket helper: verify token and ensure it has control over target auction
+const verifySocketToken = (token, targetAuctionId) => {
+    if (!targetAuctionId) return null; // Always require a target auction context
     try {
         const payload = jwt.verify(token, JWT_SECRET);
-        return payload.role === 'host' ? payload : null;
+        if (payload.role === 'super_admin') return payload;
+        if (payload.role === 'host' && String(payload.auctionId) === String(targetAuctionId)) {
+            return payload;
+        }
+        return null;
     } catch { return null; }
+};
+
+// Authorization helper: check if token payload owns the target auction
+const isAuthorizedForAuction = (tokenPayload, auctionId) => {
+    if (!tokenPayload) return false;
+    if (tokenPayload.role === 'super_admin') return true;
+    if (tokenPayload.role === 'host' && String(tokenPayload.auctionId) === String(auctionId)) return true;
+    return false;
 };
 
 module.exports = {
@@ -51,5 +64,7 @@ module.exports = {
     signTokens,
     verifyHostToken,
     verifySuperAdminToken,
-    verifySocketToken
+    verifySocketToken,
+    isAuthorizedForAuction
 };
+

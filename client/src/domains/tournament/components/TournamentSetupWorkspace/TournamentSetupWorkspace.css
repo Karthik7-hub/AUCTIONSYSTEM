@@ -1,0 +1,28 @@
+/* ============================================
+   ADMIN SETUP DASHBOARD ROOT LAYOUT SHELL
+   ============================================ */
+
+.setup-dashboard-root,
+.admin-setup-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.setup-main-content {
+  flex: 1;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-6) var(--sp-16);
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .setup-main-content {
+    padding: var(--sp-4) var(--sp-3) 72px;
+  }
+}

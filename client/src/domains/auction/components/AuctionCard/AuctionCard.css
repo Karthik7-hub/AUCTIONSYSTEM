@@ -1,0 +1,84 @@
+/* ============================================
+   AUCTION CARD ITEM STYLES
+   ============================================ */
+
+.auction-card,
+.super-auction-card {
+  background-color: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-2xl);
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  position: relative;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25), 0 0 16px rgba(79, 124, 255, 0.08);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.auction-card:hover,
+.super-auction-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(79, 124, 255, 0.35);
+  box-shadow: 0 0 28px rgba(79, 124, 255, 0.22), 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.super-card-header-line {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--sp-3);
+}
+
+.super-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.super-auction-card-title {
+  font-size: var(--text-sub);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.super-card-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: var(--sp-6, 1.5rem);
+  font-size: 0.8125rem;
+  color: var(--text-muted, #94a3b8);
+  padding: 0.25rem 0;
+}
+
+.super-card-badge-grid > div {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.super-card-badge-grid svg {
+  color: var(--accent);
+}
+
+.super-card-actions {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  margin-top: auto;
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.super-card-actions .btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.super-card-actions .btn-icon {
+  flex: none;
+}

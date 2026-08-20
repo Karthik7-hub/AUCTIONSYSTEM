@@ -1,0 +1,46 @@
+/* ============================================
+   SETTINGS TAB ROOT LAYOUT SHELL
+   ============================================ */
+
+.settings-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  max-width: 54rem;
+  margin: 0 auto;
+}
+
+.settings-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  padding: var(--sp-6);
+  box-shadow: var(--shadow-sm);
+}
+
+.settings-card__title {
+  font-size: var(--text-sub);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  margin: 0 0 var(--sp-1) 0;
+}
+
+.settings-card__desc {
+  font-size: var(--text-secondary);
+  color: var(--text-muted);
+  margin: 0 0 var(--sp-4) 0;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.settings-label {
+  font-size: var(--text-micro);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}

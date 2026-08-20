@@ -1,0 +1,138 @@
+/**
+ * CSV Parser & Validator for Tournament Bulk Imports (Players and Teams)
+ */
+
+export const parseCSVLine = (line) => {
+    const res = [];
+    let curr = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (c === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+                curr += '"';
+                i++;
+            } else {
+                inQuotes = !inQuotes;
+            }
+        } else if (c === ',' && !inQuotes) {
+            res.push(curr.trim());
+            curr = '';
+        } else {
+            curr += c;
+        }
+    }
+    res.push(curr.trim());
+    return res.map(val => {
+        let v = val.trim();
+        if (v.startsWith('"') && v.endsWith('"')) {
+            v = v.slice(1, -1).trim();
+        }
+        return v;
+    });
+};
+
+const getColValue = (rowMap, patterns) => {
+    const keys = Object.keys(rowMap);
+    for (const pattern of patterns) {
+        const found = keys.find(k => pattern.test(k.trim()));
+        if (found !== undefined) return rowMap[found];
+    }
+    return '';
+};
+
+export const parseAndValidateCSV = (text, type) => {
+    const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
+    if (lines.length < 2) {
+        return {
+            parsedRows: [],
+            validationErrors: [{ row: 1, error: "CSV file must contain a header row and at least 1 data row." }]
+        };
+    }
+
+    const rawHeaderLine = parseCSVLine(lines[0]);
+    const rows = [];
+    const errors = [];
+    const seenNames = new Set();
+
+    for (let i = 1; i < lines.length; i++) {
+        const rowNumber = i + 1;
+        const values = parseCSVLine(lines[i]);
+        if (values.every(v => v === '')) continue;
+
+        const rowMap = {};
+        rawHeaderLine.forEach((h, idx) => {
+            rowMap[h.trim()] = values[idx] !== undefined ? values[idx] : '';
+        });
+
+        if (type === 'players') {
+            const name = getColValue(rowMap, [/^name$/i, /player\s*name/i, /name/i]);
+            const role = getColValue(rowMap, [/^role$/i, /role/i]);
+            const category = getColValue(rowMap, [/^category$/i, /^cat$/i, /category/i]);
+            const priceStr = getColValue(rowMap, [/^base\s*price$/i, /^baseprice$/i, /^base$/i, /^price$/i]);
+            const basePrice = Number(priceStr);
+
+            let rowError = null;
+            if (!name) rowError = "Missing Player Name";
+            else if (!role) rowError = "Missing Role";
+            else if (!category) rowError = "Missing Category";
+            else if (priceStr === '' || isNaN(basePrice) || basePrice < 0) rowError = "Invalid or Missing Base Price";
+            else if (seenNames.has(name.toLowerCase())) rowError = `Duplicate Player Name: "${name}"`;
+
+            if (rowError) {
+                errors.push({ row: rowNumber, error: rowError, name });
+            } else {
+                seenNames.add(name.toLowerCase());
+                rows.push({ rowNumber, name, role, category, basePrice });
+            }
+        } else {
+            // Teams
+            const name = getColValue(rowMap, [/^team\s*name$/i, /^team$/i, /^name$/i]);
+            const budgetStr = getColValue(rowMap, [/^budget$/i, /^initial\s*budget$/i]);
+            const colorStr = getColValue(rowMap, [/^color$/i, /^hex$/i, /^team\s*color$/i]);
+            const logoTextStr = getColValue(rowMap, [/^logo\s*text$/i, /^logo$/i, /^initials$/i]);
+            const budget = Number(budgetStr);
+            const color = colorStr && colorStr.trim() ? colorStr.trim() : '#3B82F6';
+            const logoText = logoTextStr && logoTextStr.trim() ? logoTextStr.trim() : '';
+
+            let rowError = null;
+            if (!name) rowError = "Missing Team Name";
+            else if (budgetStr === '' || isNaN(budget) || budget <= 0) rowError = "Invalid or Missing Budget";
+            else if (seenNames.has(name.toLowerCase())) rowError = `Duplicate Team Name: "${name}"`;
+
+            if (rowError) {
+                errors.push({ row: rowNumber, error: rowError, name });
+            } else {
+                seenNames.add(name.toLowerCase());
+                rows.push({ rowNumber, name, budget, color, logoText });
+            }
+        }
+    }
+
+    return {
+        parsedRows: rows,
+        validationErrors: errors
+    };
+};
+
+export const downloadSampleCSV = (type) => {
+    let content = '';
+    let fileName = '';
+
+    if (type === 'players') {
+        content = "Name,Role,Category,Base Price\nPlayer 1,Batsman,Marquee,100\nPlayer 2,Bowler,Set 1,50\nPlayer 3,All Rounder,Set 1,50\nPlayer 4,Wicket Keeper,Set 2,20";
+        fileName = "players_sample_template.csv";
+    } else {
+        content = "Team Name,Budget,Color,Logo Text\nTeam Alpha,10000,#3B82F6,TA\nTeam Beta,10000,#10B981,TB\nTeam Gamma,10000,#EF4444,TG";
+        fileName = "teams_sample_template.csv";
+    }
+
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', fileName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+};

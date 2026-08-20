@@ -1,0 +1,100 @@
+/* ============================================
+   QUICK LAUNCH CENTER
+   ============================================ */
+
+.dashboard__quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.dashboard__quick-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.dashboard__quick-title {
+  font-size: var(--text-sub);
+  font-weight: var(--weight-bold);
+  margin: 0 0 2px 0;
+}
+
+.dashboard__quick-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.dashboard__status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.dashboard__quick-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.dashboard__quick-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+
+.dashboard__quick-btn--hero {
+  padding: var(--sp-3-5) !important;
+  font-size: var(--text-secondary) !important;
+  font-weight: var(--weight-bold) !important;
+}
+
+.dashboard__quick-alert {
+  background-color: rgba(22, 163, 74, 0.1);
+  border: 1px solid rgba(22, 163, 74, 0.2);
+  color: #16a34a;
+  border-radius: var(--radius-lg);
+  padding: var(--sp-3);
+  text-align: center;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-secondary);
+}
+
+.dashboard__quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.dashboard__quick-tab-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.dashboard__quick-tab-card:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-strong);
+}

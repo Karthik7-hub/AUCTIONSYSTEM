@@ -1,26 +1,47 @@
-const mongoose = require('mongoose');
 const Team = require('../models/Team');
 const Player = require('../models/Player');
 const Auction = require('../models/Auction');
 const AuctionEngine = require('../services/AuctionEngine');
+const { isAuthorizedForAuction } = require('../middleware/auth');
 
 const createTeam = async (req, res) => {
     try {
-        let { auctionId } = req.body;
-        const isValid = mongoose.Types.ObjectId.isValid(auctionId);
-        if (!isValid) {
+        let { auctionId, name, budget, color, logoText } = req.body;
+        if (!name || !String(name).trim()) {
+            return res.status(400).json({ error: "Team name is required" });
+        }
+        const budgetNum = Number(budget);
+        if (isNaN(budgetNum) || budgetNum <= 0) {
+            return res.status(400).json({ error: "Valid positive budget is required" });
+        }
+
+        const isObjectId = /^[a-fA-F0-9]{24}$/.test(auctionId);
+        if (!isObjectId) {
             const auction = await Auction.findOne({ slug: auctionId }).select('_id').lean();
             if (!auction) return res.status(404).json({ error: "Auction not found" });
             auctionId = auction._id;
         }
 
-        const team = new Team({ ...req.body, auctionId });
+        if (!isAuthorizedForAuction(req.tokenPayload, auctionId)) {
+            return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
+        }
+
+        const team = new Team({
+            auctionId,
+            name: String(name).trim(),
+            budget: budgetNum,
+            spent: 0,
+            color: color || '#3b82f6',
+            logoText: logoText || '',
+            players: []
+        });
         await team.save();
 
         // Sync into RAM engine cache
         AuctionEngine.addOrUpdateTeam(auctionId, team);
 
-        req.io.to(auctionId.toString()).emit('team_updated', { team });
+        const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
+        emit(auctionId.toString(), 'team_updated', { team });
         res.status(201).json(team);
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -34,11 +55,15 @@ const bulkCreateTeams = async (req, res) => {
             return res.status(400).json({ error: "Invalid payload. 'auctionId' and 'teams' array are required." });
         }
 
-        const isValid = mongoose.Types.ObjectId.isValid(auctionId);
-        if (!isValid) {
+        const isObjectId = /^[a-fA-F0-9]{24}$/.test(auctionId);
+        if (!isObjectId) {
             const auction = await Auction.findOne({ slug: auctionId }).select('_id').lean();
             if (!auction) return res.status(404).json({ error: "Auction not found" });
             auctionId = auction._id;
+        }
+
+        if (!isAuthorizedForAuction(req.tokenPayload, auctionId)) {
+            return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
         }
 
         const existingTeams = await Team.find({ auctionId }).select('name').lean();
@@ -82,7 +107,12 @@ const bulkCreateTeams = async (req, res) => {
         if (validDocs.length > 0) {
             createdTeams = await Team.insertMany(validDocs);
             createdTeams.forEach(t => AuctionEngine.addOrUpdateTeam(auctionId, t));
-            req.io.to(auctionId.toString()).emit('data_update', { auctionId: auctionId.toString() });
+            const [allTeams, allPlayers] = await Promise.all([
+                Team.find({ auctionId }).lean(),
+                Player.find({ auctionId }).sort({ order: 1 }).lean()
+            ]);
+            const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
+            emit(auctionId.toString(), 'data_refreshed', { teams: allTeams, players: allPlayers, updatedAt: Date.now() });
         }
 
         res.json({
@@ -99,13 +129,31 @@ const bulkCreateTeams = async (req, res) => {
 
 const updateTeam = async (req, res) => {
     try {
-        const team = await Team.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        const teamToUpdate = await Team.findById(req.params.id);
+        if (!teamToUpdate) return res.status(404).json({ error: "Team not found" });
+
+        if (!isAuthorizedForAuction(req.tokenPayload, teamToUpdate.auctionId)) {
+            return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
+        }
+
+        const updatePayload = {};
+        if (req.body.name !== undefined) updatePayload.name = String(req.body.name).trim();
+        if (req.body.budget !== undefined) {
+            const b = Number(req.body.budget);
+            if (isNaN(b) || b < 0) return res.status(400).json({ error: "Budget must be a non-negative number" });
+            updatePayload.budget = b;
+        }
+        if (req.body.color !== undefined) updatePayload.color = req.body.color;
+        if (req.body.logoText !== undefined) updatePayload.logoText = req.body.logoText;
+
+        const team = await Team.findByIdAndUpdate(req.params.id, updatePayload, { new: true });
         if (!team) return res.status(404).json({ error: "Team not found" });
 
         // Sync into RAM engine cache
         AuctionEngine.addOrUpdateTeam(team.auctionId, team);
 
-        req.io.to(team.auctionId.toString()).emit('team_updated', { team });
+        const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
+        emit(team.auctionId.toString(), 'team_updated', { team });
         res.json(team);
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -118,6 +166,10 @@ const deleteTeam = async (req, res) => {
         if (!team) return res.status(404).json({ error: "Team not found" });
 
         const auctionId = team.auctionId.toString();
+        if (!isAuthorizedForAuction(req.tokenPayload, auctionId)) {
+            return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
+        }
+
         // Fetch IDs of players owned by this team to reset their status on the client
         const resetPlayers = await Player.find({ soldTo: req.params.id }).select('_id').lean();
         const resetPlayerIds = resetPlayers.map(p => p._id.toString());
@@ -129,7 +181,8 @@ const deleteTeam = async (req, res) => {
         // Sync deletion and player resets into RAM engine cache
         AuctionEngine.deleteTeam(auctionId, req.params.id, resetPlayerIds);
 
-        req.io.to(auctionId).emit('team_deleted', { teamId: req.params.id, resetPlayerIds });
+        const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
+        emit(auctionId, 'team_deleted', { teamId: req.params.id, resetPlayerIds });
         res.json({ message: "Deleted" });
     } catch (err) {
         res.status(500).json({ error: err.message });

@@ -3,7 +3,7 @@
 .custom-select-group {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-1.5);
+  gap: var(--sp-1-5);
   width: 100%;
 }
 

@@ -1,1 +1,145 @@
-/* Styles specific to Modal component */
+/* ============================================
+   MODAL COMPONENT STYLES
+   ============================================ */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  background-color: rgba(9, 11, 22, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fade-in 0.18s var(--ease-out) forwards;
+}
+
+.modal-overlay.theme-light {
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+.modal-container {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  width: 100%;
+  max-width: var(--modal-max-width, 36rem);
+  border-radius: var(--radius-3xl);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-2xl);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  animation: scale-in 0.22s var(--ease-out) forwards;
+}
+
+.modal-header {
+  padding: var(--sp-6);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--bg-surface);
+  flex-shrink: 0;
+}
+
+.modal-header-title {
+  font-size: var(--text-sub);
+  font-weight: var(--weight-bold);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-primary);
+}
+
+.modal-close-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  transition: var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.modal-close-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.modal-body {
+  padding: var(--sp-6);
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+  background: transparent;
+  margin: var(--sp-2) 0;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-full);
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+.modal-footer {
+  padding: var(--sp-4) var(--sp-6);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  flex-shrink: 0;
+}
+
+/* Team banner modal variant */
+.modal-team-banner {
+  padding: var(--sp-6);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.modal-team-banner-glow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: var(--sp-8);
+  opacity: 0.15;
+  transform: translate(1rem, -1rem);
+  pointer-events: none;
+}
+
+.modal-banner-header-content {
+  position: relative;
+  z-index: 10;
+}
+
+.modal-banner-badge-row {
+  display: flex;
+  gap: var(--sp-4);
+  margin-top: var(--sp-2);
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-medium);
+  background-color: rgba(255, 255, 255, 0.15);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-sm);
+  width: fit-content;
+}

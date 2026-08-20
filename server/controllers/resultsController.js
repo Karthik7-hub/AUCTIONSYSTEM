@@ -20,11 +20,11 @@ const getAuctionResults = async (req, res) => {
             return res.status(404).json({ error: 'Auction not found' });
         }
 
-        const auctionIdStr = auction._id.toString();
+        const auctionId = auction._id;
 
         // Fetch all teams and players for this auction
-        const teams = await Team.find({ auctionId: auctionIdStr }).lean();
-        const players = await Player.find({ auctionId: auctionIdStr }).lean();
+        const teams = await Team.find({ auctionId }).lean();
+        const players = await Player.find({ auctionId }).lean();
 
         // Create quick lookup maps
         const teamMap = new Map(teams.map(t => [t._id.toString(), t]));
@@ -83,15 +83,34 @@ const getAuctionResults = async (req, res) => {
             };
         }
 
-        // 4. Most Active Team
+        // 4. Most Active Team (by total bidding participation across player bid histories)
         let mostActiveTeam = null;
         if (teams.length > 0) {
-            const sortedByCount = [...teams].sort((a, b) => (b.players?.length || 0) - (a.players?.length || 0));
-            const activeTeam = sortedByCount[0];
+            const bidParticipation = new Map(teams.map(t => [t._id.toString(), 0]));
+            players.forEach(p => {
+                (p.bidHistory || []).forEach(b => {
+                    if (b.leader) {
+                        const leaderId = b.leader.toString();
+                        if (bidParticipation.has(leaderId)) {
+                            bidParticipation.set(leaderId, bidParticipation.get(leaderId) + 1);
+                        }
+                    }
+                });
+            });
+
+            const sortedByActivity = [...teams].sort((a, b) => {
+                const aBids = bidParticipation.get(a._id.toString()) || 0;
+                const bBids = bidParticipation.get(b._id.toString()) || 0;
+                if (bBids !== aBids) return bBids - aBids;
+                return (b.players?.length || 0) - (a.players?.length || 0);
+            });
+
+            const activeTeam = sortedByActivity[0];
             mostActiveTeam = {
                 name: activeTeam.name,
                 color: activeTeam.color || '#10B981',
-                playersBought: activeTeam.players?.length || 0
+                playersBought: activeTeam.players?.length || 0,
+                totalBids: bidParticipation.get(activeTeam._id.toString()) || 0
             };
         }
 
@@ -219,7 +238,7 @@ const getTeamSummary = async (req, res) => {
         const auction = await Auction.findOne(auctionQuery).lean();
         if (!auction) return res.status(404).json({ error: 'Auction not found' });
 
-        const teams = await Team.find({ auctionId: auction._id.toString() }).lean();
+        const teams = await Team.find({ auctionId: auction._id }).lean();
         res.json(teams);
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -237,7 +256,7 @@ const getTeamDetail = async (req, res) => {
 
         // Fetch players that were sold to this team
         const squadPlayers = await Player.find({
-            soldTo: team._id.toString(),
+            soldTo: team._id,
             isSold: true
         }).lean();
 
@@ -280,33 +299,46 @@ const getPDFData = async (req, res) => {
         const auction = await Auction.findOne(auctionQuery).lean();
         if (!auction) return res.status(404).json({ error: 'Auction not found' });
 
-        const teams = await Team.find({ auctionId: auction._id.toString() }).lean();
+        const auctionId = auction._id;
 
-        const teamsWithSquads = await Promise.all(
-            teams.map(async (t) => {
-                const players = await Player.find({
-                    soldTo: t._id.toString(),
-                    isSold: true
-                }).select('name role basePrice soldPrice category order soldAt').lean();
+        // Query teams and sold players in parallel (2 total queries instead of N+1)
+        const [teams, allSoldPlayers] = await Promise.all([
+            Team.find({ auctionId }).lean(),
+            Player.find({ auctionId, isSold: true })
+                .select('name role basePrice soldPrice category order soldAt soldTo')
+                .lean()
+        ]);
 
-                // Sort by actual sale time if available, otherwise fall back to price descending
-                players.sort((a, b) => {
-                    if (a.soldAt && b.soldAt) return new Date(a.soldAt) - new Date(b.soldAt);
-                    return (b.soldPrice || 0) - (a.soldPrice || 0);
-                });
+        // Group players by soldTo team in memory
+        const playersByTeam = new Map();
+        allSoldPlayers.forEach(p => {
+            const tId = p.soldTo?.toString();
+            if (tId) {
+                if (!playersByTeam.has(tId)) playersByTeam.set(tId, []);
+                playersByTeam.get(tId).push(p);
+            }
+        });
 
-                return {
-                    _id: t._id,
-                    name: t.name,
-                    color: t.color || '#3B82F6',
-                    logoText: t.logoText || '',
-                    budget: t.budget || 0,
-                    spent: t.spent || 0,
-                    remaining: Math.max(0, (t.budget || 0) - (t.spent || 0)),
-                    players
-                };
-            })
-        );
+        const teamsWithSquads = teams.map(t => {
+            const players = playersByTeam.get(t._id.toString()) || [];
+
+            // Sort by actual sale time if available, otherwise fall back to price descending
+            players.sort((a, b) => {
+                if (a.soldAt && b.soldAt) return new Date(a.soldAt) - new Date(b.soldAt);
+                return (b.soldPrice || 0) - (a.soldPrice || 0);
+            });
+
+            return {
+                _id: t._id,
+                name: t.name,
+                color: t.color || '#3B82F6',
+                logoText: t.logoText || '',
+                budget: t.budget || 0,
+                spent: t.spent || 0,
+                remaining: Math.max(0, (t.budget || 0) - (t.spent || 0)),
+                players
+            };
+        });
 
         res.json({ teams: teamsWithSquads });
     } catch (err) {

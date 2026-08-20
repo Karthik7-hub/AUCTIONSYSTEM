@@ -1,0 +1,108 @@
+/* ============================================
+   STATE OVERLAYS: PAUSED & IDLE WAITING
+   ============================================ */
+
+.live-auction__overlay-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: calc(100vh - 180px);
+  padding: 2rem 1.25rem 4rem;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  .live-auction__overlay-wrapper {
+    min-height: calc(100dvh - 150px);
+    padding: 2rem 1rem 5rem;
+    align-items: center;
+  }
+}
+
+.live-auction__paused {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 36rem;
+  background-color: var(--bg-card, #141b2b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 1.75rem;
+  padding: 3.5rem 2rem;
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.pause-overlay-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--text-muted, #94a3b8);
+  margin-bottom: 1.25rem;
+  animation: pulseGlow 2s infinite ease-in-out;
+}
+
+.live-auction__paused-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.live-auction__idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 36rem;
+  background-color: var(--bg-card, #141b2b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 1.75rem;
+  padding: 3.5rem 2rem;
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  animation: scaleIn 0.3s ease-out;
+}
+
+.live-auction__idle-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #60a5fa;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 0 24px rgba(59, 130, 246, 0.15);
+}
+
+.live-auction__idle-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 0.65rem;
+  letter-spacing: -0.01em;
+}
+
+.live-auction__idle-text {
+  font-size: 0.95rem;
+  color: #94a3b8;
+  max-width: 380px;
+  line-height: 1.5;
+  margin: 0 auto;
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

@@ -1,0 +1,78 @@
+/* ============================================
+   LANDING PAGE HEADER & BRANDING
+   ============================================ */
+
+.landing-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-10);
+  gap: var(--sp-6);
+  z-index: 10;
+}
+
+@media (min-width: 768px) {
+  .landing-header {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.brand-wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  gap: var(--sp-4);
+}
+
+.brand-icon-bg {
+  width: 54px;
+  height: 54px;
+  background: linear-gradient(135deg, var(--accent) 0%, #3558d4 100%);
+  border-radius: var(--radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 24px rgba(79,124,255,0.3);
+}
+
+.brand-title {
+  font-size: var(--text-section);
+  font-weight: var(--weight-black);
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.brand-subtitle {
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-medium);
+  margin-top: var(--sp-1);
+}
+
+.landing-header .nav-tabs {
+  padding: 6px;
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 360px;
+  justify-content: center;
+}
+
+.landing-header .nav-tab-btn {
+  height: 44px;
+  padding: 0 var(--sp-5);
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  flex: 1;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+}
+
+.landing-header .nav-tab-btn svg {
+  width: 18px;
+  height: 18px;
+}

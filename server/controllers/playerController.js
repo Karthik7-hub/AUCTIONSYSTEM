@@ -1,21 +1,25 @@
-const mongoose = require('mongoose');
 const Player = require('../models/Player');
 const Team = require('../models/Team');
 const Auction = require('../models/Auction');
 const AuctionEngine = require('../services/AuctionEngine');
+const { isAuthorizedForAuction } = require('../middleware/auth');
 
 const createPlayer = async (req, res) => {
     try {
         let { auctionId } = req.body;
-        const isValid = mongoose.Types.ObjectId.isValid(auctionId);
+        const isObjectId = /^[a-fA-F0-9]{24}$/.test(auctionId);
         let auctionObj = null;
-        if (!isValid) {
+        if (!isObjectId) {
             auctionObj = await Auction.findOne({ slug: auctionId });
             if (!auctionObj) return res.status(404).json({ error: "Auction not found" });
             auctionId = auctionObj._id;
         } else {
             auctionObj = await Auction.findById(auctionId);
             if (!auctionObj) return res.status(404).json({ error: "Auction not found" });
+        }
+
+        if (!isAuthorizedForAuction(req.tokenPayload, auctionId)) {
+            return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
         }
 
         const basePriceNum = Number(req.body.basePrice);
@@ -57,21 +61,35 @@ const createPlayer = async (req, res) => {
             await auctionObj.save();
         }
 
-        const count = await Player.countDocuments({ auctionId });
+        // Fix order race: lookup highest order index instead of countDocuments
+        const lastPlayer = await Player.findOne({ auctionId }).sort({ order: -1 }).select('order').lean();
+        const nextOrder = lastPlayer && typeof lastPlayer.order === 'number' ? lastPlayer.order + 1 : 0;
+
+        const name = String(req.body.name || '').trim();
+        if (!name) {
+            return res.status(400).json({ error: "Player name is required" });
+        }
+
         const player = new Player({ 
-            ...req.body, 
+            name,
             role: finalRole,
             category: finalCategory,
             basePrice: basePriceNum, 
             auctionId, 
-            order: count 
+            order: nextOrder,
+            isSold: false,
+            isUnsold: false,
+            soldTo: null,
+            soldPrice: 0,
+            bidHistory: []
         });
         await player.save();
 
         // Sync into RAM engine cache
         AuctionEngine.addOrUpdatePlayer(auctionId, player);
 
-        req.io.to(auctionId.toString()).emit('player_updated', { player });
+        const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
+        emit(auctionId.toString(), 'player_updated', { player });
         res.status(201).json(player);
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -85,9 +103,9 @@ const bulkCreatePlayers = async (req, res) => {
             return res.status(400).json({ error: "Invalid payload. 'auctionId' and 'players' array are required." });
         }
 
-        const isValid = mongoose.Types.ObjectId.isValid(auctionId);
+        const isObjectId = /^[a-fA-F0-9]{24}$/.test(auctionId);
         let auctionObj = null;
-        if (!isValid) {
+        if (!isObjectId) {
             auctionObj = await Auction.findOne({ slug: auctionId });
             if (!auctionObj) return res.status(404).json({ error: "Auction not found" });
             auctionId = auctionObj._id;
@@ -96,7 +114,13 @@ const bulkCreatePlayers = async (req, res) => {
             if (!auctionObj) return res.status(404).json({ error: "Auction not found" });
         }
 
-        const currentCount = await Player.countDocuments({ auctionId });
+        if (!isAuthorizedForAuction(req.tokenPayload, auctionId)) {
+            return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
+        }
+
+        const lastPlayer = await Player.findOne({ auctionId }).sort({ order: -1 }).select('order').lean();
+        const baseOrder = lastPlayer && typeof lastPlayer.order === 'number' ? lastPlayer.order + 1 : 0;
+
         const existingPlayers = await Player.find({ auctionId }).select('name').lean();
         const existingNames = new Set(existingPlayers.map(p => p.name.trim().toLowerCase()));
 
@@ -166,7 +190,7 @@ const bulkCreatePlayers = async (req, res) => {
                 role: finalRole,
                 category: finalCategory,
                 basePrice,
-                order: currentCount + orderOffset++,
+                order: baseOrder + orderOffset++,
                 isSold: false,
                 isUnsold: false,
                 soldTo: null,
@@ -185,7 +209,12 @@ const bulkCreatePlayers = async (req, res) => {
         if (validDocs.length > 0) {
             createdPlayers = await Player.insertMany(validDocs);
             createdPlayers.forEach(p => AuctionEngine.addOrUpdatePlayer(auctionId, p));
-            req.io.to(auctionId.toString()).emit('data_update', { auctionId: auctionId.toString() });
+            const [allTeams, allPlayers] = await Promise.all([
+                Team.find({ auctionId }).lean(),
+                Player.find({ auctionId }).sort({ order: 1 }).lean()
+            ]);
+            const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
+            emit(auctionId.toString(), 'data_refreshed', { teams: allTeams, players: allPlayers, updatedAt: Date.now() });
         }
 
         res.json({
@@ -204,16 +233,27 @@ const bulkCreatePlayers = async (req, res) => {
 
 const updatePlayer = async (req, res) => {
     try {
+        const allowedUpdates = {};
+        if (req.body.name !== undefined) {
+            const trimmed = String(req.body.name).trim();
+            if (!trimmed) return res.status(400).json({ error: "Player name cannot be empty" });
+            allowedUpdates.name = trimmed;
+        }
+
         if (req.body.basePrice !== undefined) {
             const basePriceNum = Number(req.body.basePrice);
             if (isNaN(basePriceNum) || basePriceNum < 0) {
                 return res.status(400).json({ error: "Base price cannot be negative" });
             }
-            req.body.basePrice = basePriceNum;
+            allowedUpdates.basePrice = basePriceNum;
         }
 
         const playerToUpdate = await Player.findById(req.params.id);
         if (!playerToUpdate) return res.status(404).json({ error: "Player not found" });
+
+        if (!isAuthorizedForAuction(req.tokenPayload, playerToUpdate.auctionId)) {
+            return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
+        }
 
         const auctionObj = await Auction.findById(playerToUpdate.auctionId);
         if (auctionObj) {
@@ -225,10 +265,10 @@ const updatePlayer = async (req, res) => {
                 const role = String(req.body.role || '').trim();
                 const matchedRole = updatedRoles.find(r => r.toLowerCase() === role.toLowerCase());
                 if (matchedRole) {
-                    req.body.role = matchedRole;
+                    allowedUpdates.role = matchedRole;
                 } else if (role) {
                     updatedRoles.push(role);
-                    req.body.role = role;
+                    allowedUpdates.role = role;
                     changed = true;
                 }
             }
@@ -237,10 +277,10 @@ const updatePlayer = async (req, res) => {
                 const category = String(req.body.category || '').trim();
                 const matchedCat = updatedCategories.find(c => c.toLowerCase() === category.toLowerCase());
                 if (matchedCat) {
-                    req.body.category = matchedCat;
+                    allowedUpdates.category = matchedCat;
                 } else if (category) {
                     updatedCategories.push(category);
-                    req.body.category = category;
+                    allowedUpdates.category = category;
                     changed = true;
                 }
             }
@@ -252,13 +292,18 @@ const updatePlayer = async (req, res) => {
             }
         }
 
-        const player = await Player.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+        if (typeof req.body.order === 'number') {
+            allowedUpdates.order = req.body.order;
+        }
+
+        const player = await Player.findByIdAndUpdate(req.params.id, allowedUpdates, { new: true, runValidators: true });
         if (!player) return res.status(404).json({ error: "Player not found" });
 
         // Sync into RAM engine cache
         AuctionEngine.addOrUpdatePlayer(player.auctionId, player);
 
-        req.io.to(player.auctionId.toString()).emit('player_updated', { player });
+        const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
+        emit(player.auctionId.toString(), 'player_updated', { player });
         res.json(player);
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -271,6 +316,10 @@ const deletePlayer = async (req, res) => {
         if (!player) return res.status(404).json({ error: "Player not found" });
 
         const auctionId = player.auctionId.toString();
+        if (!isAuthorizedForAuction(req.tokenPayload, auctionId)) {
+            return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
+        }
+
         let updatedTeam = null;
 
         if (player.isSold && player.soldTo) {
@@ -285,16 +334,22 @@ const deletePlayer = async (req, res) => {
             );
         }
         
+        const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
+
         // Reset state if player currently active in bidding
         if (AuctionEngine.rooms.has(auctionId)) {
             const state = AuctionEngine.rooms.get(auctionId);
             if (state && String(state.currentPlayerId) === String(req.params.id)) {
                 Object.assign(state, { currentBid: 0, leadingTeamId: null, currentPlayerId: null, status: 'IDLE', bidHistory: [] });
-                req.io.to(auctionId).emit('auction_state', {
+                state.version = (state.version || 0) + 1;
+                emit(auctionId, 'auction_state', {
+                    version: state.version,
                     currentBid: state.currentBid,
                     leadingTeamId: state.leadingTeamId,
                     currentPlayerId: state.currentPlayerId,
-                    status: state.status
+                    status: state.status,
+                    bidHistory: [],
+                    timestamp: Date.now()
                 });
             }
         }
@@ -304,7 +359,7 @@ const deletePlayer = async (req, res) => {
         // Sync deletion and team budget refund into RAM engine cache
         AuctionEngine.deletePlayer(auctionId, req.params.id, updatedTeam);
 
-        req.io.to(auctionId).emit('player_deleted', { playerId: req.params.id, updatedTeam });
+        emit(auctionId, 'player_deleted', { playerId: req.params.id, updatedTeam });
         res.json({ message: "Deleted" });
     } catch (err) {
         res.status(500).json({ error: err.message });

@@ -24,44 +24,48 @@ app.use(helmet()); // Secure HTTP headers
 app.use(compression()); // Compress all responses
 app.use(morgan('tiny')); // Log requests to console
 
-// Dynamic CORS configuration based on CLIENT_URL env variable (supports comma-separated list of origins)
 const rawOrigins = process.env.CLIENT_URL || '*';
-const allowedOrigins = rawOrigins === '*' 
-    ? '*' 
-    : rawOrigins.split(',').map(origin => origin.trim().replace(/\/$/, ''));
+const allowedOrigins = rawOrigins.split(',').map(origin => origin.trim().replace(/\/$/, ''));
 
-const checkOrigin = (origin, callback) => {
-    if (!origin || allowedOrigins === '*' || allowedOrigins.includes(origin) || allowedOrigins.includes(origin.replace(/\/$/, ''))) {
-        callback(null, true);
-    } else {
-        console.warn(`⚠️ CORS blocked request from unauthorized origin: ${origin}`);
-        callback(new Error(`CORS Policy Violation: Access from origin ${origin} is blocked.`));
+// When origin is wildcard, reflect the request's origin dynamically (CORS spec prohibits credentials:true with literal '*')
+const corsOriginHandler = (origin, callback) => {
+    if (!origin) return callback(null, true); // Allow non-browser requests (Postman, server-to-server)
+    if (rawOrigins === '*' || allowedOrigins.includes('*')) return callback(null, origin); // Reflect request origin dynamically
+    if (allowedOrigins.includes(origin) || allowedOrigins.includes(origin.replace(/\/$/, ''))) {
+        return callback(null, origin);
     }
+    // Allow local network IP testing in non-production environments
+    if (process.env.NODE_ENV !== 'production') {
+        return callback(null, origin);
+    }
+    console.warn(`⚠️ CORS blocked request from unauthorized origin: ${origin}`);
+    callback(new Error(`CORS Policy Violation: Access from origin ${origin} is blocked.`));
 };
 
 app.use(cors({
-    origin: allowedOrigins === '*' ? '*' : checkOrigin,
+    origin: corsOriginHandler,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true
 }));
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 // Initialize Socket.io early
-const io = new Server(server, { 
-    cors: { 
-        origin: allowedOrigins === '*' ? '*' : checkOrigin,
+const io = new Server(server, {
+    cors: {
+        origin: corsOriginHandler,
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
         credentials: true
-    }, 
-    transports: ['polling', 'websocket'],
+    },
+    transports: ['websocket', 'polling'],
     pingTimeout: 60000,
     pingInterval: 25000
 });
 
-// Middleware to attach Socket.io instance to request object
+// Middleware to attach scoped Socket.io emit helper to request object
 app.use((req, res, next) => {
     req.io = io;
+    req.emitToAuction = (auctionId, event, data) => io.to(String(auctionId)).emit(event, data);
     next();
 });
 
@@ -69,26 +73,30 @@ app.use((req, res, next) => {
 app.get("/", (req, res) => res.status(200).send("Server is alive 🚀"));
 app.get("/api/wake", (req, res) => res.status(200).send("OK"));
 
-// --- DATABASE CONNECTION ---
-connectDB();
-
-// --- API ROUTES ---
-app.use(authRoutes);
-app.use(auctionRoutes);
-app.use(teamRoutes);
-app.use(playerRoutes);
-
-// --- SOCKET.IO LOGIC ---
-registerAuctionSockets(io);
-
-// Catch-all route handler for undefined API endpoints
-app.use((req, res) => res.status(404).json({ error: `Not Found: ${req.originalUrl}` }));
-
-// Global error handler middleware
-app.use((err, req, res, next) => {
-    console.error("🔥 Server Error:", err.message);
-    res.status(err.status || 500).json({ error: err.message || "Internal Server Error" });
-});
-
+// --- STARTUP ---
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+
+(async () => {
+    // Connect to database before accepting requests
+    await connectDB();
+
+    // --- API ROUTES ---
+    app.use(authRoutes);
+    app.use(auctionRoutes);
+    app.use(teamRoutes);
+    app.use(playerRoutes);
+
+    // --- SOCKET.IO LOGIC ---
+    registerAuctionSockets(io);
+
+    // Catch-all route handler for undefined API endpoints
+    app.use((req, res) => res.status(404).json({ error: `Not Found: ${req.originalUrl}` }));
+
+    // Global error handler middleware
+    app.use((err, req, res, next) => {
+        console.error("🔥 Server Error:", err.message);
+        res.status(err.status || 500).json({ error: err.message || "Internal Server Error" });
+    });
+
+    server.listen(PORT, '0.0.0.0', () => console.log(`🚀 Server running on port ${PORT} (0.0.0.0)`));
+})();

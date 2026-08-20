@@ -1,0 +1,68 @@
+/* ============================================
+   ROLES & CATEGORIES CONFIGURATION CARD
+   ============================================ */
+
+.settings-tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--sp-4);
+  min-height: 40px;
+  align-items: center;
+}
+
+.settings-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  transition: all var(--transition-fast);
+}
+
+.settings-tag:hover {
+  border-color: var(--accent-border);
+}
+
+.settings-tag__remove {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.settings-tag__remove:hover {
+  color: var(--danger);
+  background-color: var(--danger-muted);
+}
+
+.settings-tag-add-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: 480px;
+}
+
+.settings-tag-add-row input {
+  height: 42px;
+  border-radius: var(--radius-xl);
+}
+
+.settings-tag-add-btn {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--radius-xl);
+  font-weight: 700;
+}

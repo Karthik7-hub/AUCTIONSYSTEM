@@ -1,6 +1,6 @@
 /* ============================================
-   DESIGN SYSTEM — TOKENS
-   Premium SaaS Dashboard Design Language
+   DESIGN SYSTEM — CSS VARIABLES
+   Standardized Design Language, Colors & Scale
    ============================================ */
 
 :root {
@@ -9,16 +9,16 @@
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
 
-  /* ——— TYPE SCALE (7 levels only) ——— */
-  --text-hero:    3rem;       /* 48 — page hero */
-  --text-title:   2.25rem;    /* 36 — page title */
-  --text-section: 1.75rem;    /* 28 — section heading */
-  --text-card:    1.375rem;   /* 22 — card title */
-  --text-sub:     1.125rem;   /* 18 — subtitle */
-  --text-body:    1rem;       /* 16 — body */
-  --text-secondary: 0.875rem; /* 14 — secondary */
-  --text-caption: 0.75rem;    /* 12 — caption */
-  --text-micro:   0.6875rem;  /* 11 — micro label */
+  /* ——— TYPE SCALE (7 levels) ——— */
+  --text-hero:      3rem;       /* 48px — page hero */
+  --text-title:     2.25rem;    /* 36px — page title */
+  --text-section:   1.75rem;    /* 28px — section heading */
+  --text-card:      1.375rem;   /* 22px — card title */
+  --text-sub:       1.125rem;   /* 18px — subtitle */
+  --text-body:      1rem;       /* 16px — body */
+  --text-secondary: 0.875rem;   /* 14px — secondary */
+  --text-caption:   0.75rem;    /* 12px — caption */
+  --text-micro:     0.6875rem;  /* 11px — micro label */
 
   /* ——— FONT WEIGHTS ——— */
   --weight-regular:   400;
@@ -29,36 +29,42 @@
   --weight-black:     900;
 
   /* ——— SPACING — Strict 8pt Grid ——— */
+  --sp-0-5: 0.125rem;  /* 2px  */
   --sp-1:   0.25rem;   /* 4px  */
   --sp-1-5: 0.375rem;  /* 6px  */
   --sp-2:   0.5rem;    /* 8px  */
+  --sp-2-5: 0.625rem;  /* 10px */
   --sp-3:   0.75rem;   /* 12px */
+  --sp-3-5: 0.875rem;  /* 14px */
   --sp-4:   1rem;      /* 16px */
   --sp-5:   1.25rem;   /* 20px */
   --sp-6:   1.5rem;    /* 24px */
+  --sp-7:   1.75rem;   /* 28px */
   --sp-8:   2rem;      /* 32px */
   --sp-10:  2.5rem;    /* 40px */
   --sp-12:  3rem;      /* 48px */
   --sp-16:  4rem;      /* 64px */
+  --sp-20:  5rem;      /* 80px */
 
-  /* Backwards compat aliases */
-  --space-0-5: 0.125rem;
-  --space-1: var(--sp-1);
-  --space-1-5: 0.375rem;
-  --space-2: var(--sp-2);
-  --space-2-5: 0.625rem;
-  --space-3: var(--sp-3);
-  --space-3-5: 0.875rem;
-  --space-4: var(--sp-4);
-  --space-5: 1.25rem;
-  --space-6: var(--sp-6);
-  --space-8: var(--sp-8);
-  --space-10: var(--sp-10);
-  --space-12: var(--sp-12);
-  --space-16: var(--sp-16);
-  --space-20: 5rem;
+  /* Backward Compatibility Spacing Aliases */
+  --space-0-5: var(--sp-0-5);
+  --space-1:   var(--sp-1);
+  --space-1-5: var(--sp-1-5);
+  --space-2:   var(--sp-2);
+  --space-2-5: var(--sp-2-5);
+  --space-3:   var(--sp-3);
+  --space-3-5: var(--sp-3-5);
+  --space-4:   var(--sp-4);
+  --space-5:   var(--sp-5);
+  --space-6:   var(--sp-6);
+  --space-8:   var(--sp-8);
+  --space-10:  var(--sp-10);
+  --space-12:  var(--sp-12);
+  --space-16:  var(--sp-16);
+  --space-20:  var(--sp-20);
 
-  /* ——— BORDER RADIUS — 4 values only ——— */
+  /* ——— BORDER RADIUS ——— */
+  --radius-xs:   4px;
   --radius-sm:   8px;
   --radius-md:   12px;
   --radius-lg:   14px;   /* inputs, buttons */
@@ -67,7 +73,16 @@
   --radius-3xl:  24px;   /* modals, panels */
   --radius-full: 9999px; /* badges, pills */
 
-  /* ——— ANIMATIONS ——— */
+  /* ——— Z-INDEX SCALE ——— */
+  --z-base:     0;
+  --z-sticky:   100;
+  --z-drawer:   200;
+  --z-dropdown: 300;
+  --z-backdrop: 400;
+  --z-modal:    500;
+  --z-toast:    600;
+
+  /* ——— ANIMATIONS & TRANSITIONS ——— */
   --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in:   cubic-bezier(0.4, 0, 1, 1);
   --ease:      cubic-bezier(0.4, 0, 0.2, 1);
@@ -75,7 +90,7 @@
   --transition-all:    all 0.2s var(--ease);
   --transition-slow:   all 0.3s var(--ease-out);
 
-  /* ——— ELEVATION — Shadows ——— */
+  /* ——— ELEVATION & SHADOWS ——— */
   --shadow-xs:  0 1px 2px rgba(0,0,0,0.12);
   --shadow-sm:  0 2px 8px rgba(0,0,0,0.16);
   --shadow-md:  0 4px 16px rgba(0,0,0,0.2);
@@ -83,148 +98,94 @@
   --shadow-xl:  0 16px 48px rgba(0,0,0,0.32);
   --shadow-2xl: 0 24px 64px rgba(0,0,0,0.4);
 
-  /* ——— COLOR SYSTEM — Dark SaaS ——— */
+  /* ——— COLOR PALETTE (Dark SaaS Theme) ——— */
 
   /* Backgrounds */
   --bg-base:       #090B16;
   --bg-surface:    #131827;
   --bg-card:       #1A2033;
   --bg-elevated:   #1F2640;
-  --bg-hover:      rgba(255,255,255,0.04);
-  --bg-active:     rgba(79,124,255,0.12);
+  --bg-hover:      rgba(255, 255, 255, 0.04);
+  --bg-active:     rgba(79, 124, 255, 0.12);
 
-  /* Primary Accent */
+  /* Primary Accent (Blue) */
   --accent:        #4F7CFF;
   --accent-light:  #6B91FF;
-  --accent-muted:  rgba(79,124,255,0.15);
-  --accent-border: rgba(79,124,255,0.3);
+  --accent-muted:  rgba(79, 124, 255, 0.15);
+  --accent-border: rgba(79, 124, 255, 0.3);
 
-  /* Semantic Colors */
+  /* Success (Emerald Green) */
   --success:        #22C55E;
-  --success-muted:  rgba(34,197,94,0.12);
-  --success-border: rgba(34,197,94,0.25);
+  --success-light:  #4ADE80;
+  --success-muted:  rgba(34, 197, 94, 0.12);
+  --success-border: rgba(34, 197, 94, 0.28);
 
+  /* Danger (Rose Red) */
+  --danger:        #EF4444;
+  --danger-light:  #F87171;
+  --danger-muted:  rgba(239, 68, 68, 0.12);
+  --danger-border: rgba(239, 68, 68, 0.28);
+
+  /* Warning (Amber Yellow) */
   --warning:        #F59E0B;
-  --warning-muted:  rgba(245,158,11,0.12);
-  --warning-border: rgba(245,158,11,0.25);
+  --warning-light:  #FBBF24;
+  --warning-muted:  rgba(245, 158, 11, 0.12);
+  --warning-border: rgba(245, 158, 11, 0.28);
 
-  --danger:         #EF4444;
-  --danger-light:   #F87171;
-  --danger-muted:   rgba(239,68,68,0.12);
-  --danger-border:  rgba(239,68,68,0.25);
+  /* Text & Content */
+  --text-primary:        #F8FAFC;
+  --text-secondary:      #CBD5E1;
+  --text-secondary-dark: #CBD5E1;
+  --text-muted:          #94A3B8;
+  --text-muted-dark:     #94A3B8;
+  --text-inverse:        #090B16;
 
-  /* Text */
-  --text-primary:   #FFFFFF;
-  --text-secondary: #A1A8C3;
-  --text-muted:     #697089;
+  /* Surface Dark & Border Dark */
+  --bg-surface-dark: #131827;
+  --border-dark:     rgba(255, 255, 255, 0.16);
 
-  /* Borders */
-  --border:         rgba(255,255,255,0.08);
-  --border-strong:  rgba(255,255,255,0.12);
-  --border-focus:   var(--accent);
+  /* Borders & Dividers */
+  --border:        rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --border-focus:  rgba(79, 124, 255, 0.5);
 
-  /* Slate palette — for legacy + admin light theme */
-  --slate-50:  #f8fafc;
-  --slate-100: #f1f5f9;
-  --slate-150: #e6eef4;
-  --slate-200: #e2e8f0;
-  --slate-300: #cbd5e1;
-  --slate-400: #94a3b8;
-  --slate-500: #64748b;
-  --slate-600: #475569;
-  --slate-700: #334155;
-  --slate-800: #1e293b;
-  --slate-850: #161f30;
-  --slate-900: #0f172a;
+  /* Color aliases */
+  --green-500: #22C55E;
+  --green-600: #16A34A;
+  --red-500:   #EF4444;
+  --red-600:   #DC2626;
+  --blue-500:  #3B82F6;
+  --blue-600:  #2563EB;
+  --yellow-500:#EAB308;
+  --slate-500: #64748B;
   --slate-950: #020617;
-
-  /* Additional color vars for legacy compat */
-  --blue-500:   #3b82f6;
-  --blue-600:   #2563eb;
-  --blue-700:   #1d4ed8;
-  --green-500:  var(--success);
-  --green-600:  #16a34a;
-  --green-700:  #15803d;
-  --green-505:  #15803d;
-  --red-500:    #ef4444;
-  --red-600:    #dc2626;
-  --red-700:    #b91c1c;
-  --yellow-400: #facc15;
-  --yellow-500: #eab308;
-  --yellow-505: #ca8a04;
-  --yellow-600: #ca8a04;
-  --orange-500: #f97316;
-  --orange-600: #ea580c;
-  --purple-600: #9333ea;
-  --purple-650: #7c3aed;
-  --purple-800: #6b21a8;
-
-  /* Light theme compat */
-  --bg-light:          var(--bg-surface);
-  --bg-dark:           var(--bg-base);
-  --bg-surface-light:  var(--bg-card);
-  --bg-surface-dark:   var(--bg-surface);
-  --border-light:      var(--border);
-  --border-dark:       var(--border);
-  --text-primary-light:    var(--text-primary);
-  --text-primary-dark:     var(--text-primary);
-  --text-secondary-light:  var(--text-secondary);
-  --text-secondary-dark:   var(--text-secondary);
-  --text-muted-light:      var(--text-muted);
-  --text-muted-dark:       var(--text-muted);
 }
 
+/* ——— Theme Scopes ——— */
 .theme-light {
-  /* Backgrounds */
-  --bg-base:       #F8FAFC;
-  --bg-surface:    #FFFFFF;
-  --bg-card:       #FFFFFF;
-  --bg-elevated:   #F1F5F9;
+  --bg-base:       #f8fafc;
+  --bg-surface:    #ffffff;
+  --bg-card:       #ffffff;
+  --bg-elevated:   #f1f5f9;
   --bg-hover:      rgba(0, 0, 0, 0.04);
-  --bg-active:     rgba(59, 130, 246, 0.08);
-
-  /* Primary Accent */
-  --accent:        #2563EB;
-  --accent-light:  #3B82F6;
-  --accent-muted:  rgba(37, 99, 235, 0.08);
-  --accent-border: rgba(37, 99, 235, 0.15);
-
-  /* Semantic Colors */
-  --success:        #16A34A;
-  --success-muted:  rgba(22, 163, 74, 0.08);
-  --success-border: rgba(22, 163, 74, 0.15);
-
-  --warning:        #D97706;
-  --warning-muted:  rgba(217, 119, 6, 0.08);
-  --warning-border: rgba(217, 119, 6, 0.15);
-
-  --danger:         #DC2626;
-  --danger-light:   #EF4444;
-  --danger-muted:   rgba(220, 38, 38, 0.08);
-  --danger-border:  rgba(220, 38, 38, 0.15);
-
-  /* Text */
-  --text-primary:   #0F172A;
-  --text-secondary: #475569;
-  --text-muted:     #64748B;
-
-  /* Borders */
-  --border:         rgba(0, 0, 0, 0.08);
-  --border-strong:  rgba(0, 0, 0, 0.12);
-  --border-focus:   var(--accent);
-
-  /* Shadows - softer for light mode */
-  --shadow-xs:  0 1px 2px rgba(0,0,0,0.03);
-  --shadow-sm:  0 2px 8px rgba(0,0,0,0.05);
-  --shadow-md:  0 4px 16px rgba(0,0,0,0.06);
-  --shadow-lg:  0 8px 32px rgba(0,0,0,0.08);
-  --shadow-xl:  0 16px 48px rgba(0,0,0,0.09);
-  --shadow-2xl: 0 24px 64px rgba(0,0,0,0.12);
+  --bg-active:     rgba(79, 124, 255, 0.1);
+  --text-primary:  #0f172a;
+  --text-secondary:#475569;
+  --text-muted:    #64748b;
+  --border:        #e2e8f0;
+  --border-strong: #cbd5e1;
 }
 
-.theme-light *::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.12);
-}
-.theme-light *::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.2);
+.theme-dark {
+  --bg-base:       #090B16;
+  --bg-surface:    #131827;
+  --bg-card:       #1A2033;
+  --bg-elevated:   #1F2640;
+  --bg-hover:      rgba(255, 255, 255, 0.04);
+  --bg-active:     rgba(79, 124, 255, 0.12);
+  --text-primary:  #F1F5F9;
+  --text-secondary:#94A3B8;
+  --text-muted:    #64748B;
+  --border:        rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
 }

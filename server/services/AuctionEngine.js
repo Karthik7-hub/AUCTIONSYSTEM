@@ -172,15 +172,25 @@ class AuctionEngine {
     }
 
     /**
-     * Atomic Bidding Mutation
+     * Atomic Bidding Mutation with Authoritative Server-Side Validation
      */
     placeBid(auctionId, teamId, amount) {
         const idStr = String(auctionId);
         const state = this.rooms.get(idStr);
         if (!state || state.status !== 'ACTIVE') throw new Error('Auction not active');
+        if (!state.currentPlayerId) throw new Error('No active player in bidding');
         if (typeof amount !== 'number' || isNaN(amount) || amount <= 0) throw new Error('Bid must be a positive number');
-        
-        // Concurrency Guard
+
+        const team = state.teams.get(String(teamId));
+        if (!team) throw new Error('Team not found in this auction');
+
+        // Authoritative Server-Side Budget Validation
+        const remainingPurse = (team.budget || 0) - (team.spent || 0);
+        if (amount > remainingPurse) {
+            throw new Error(`Insufficient funds: ${team.name} has only ₹${remainingPurse}L remaining`);
+        }
+
+        // Concurrency Guard & Price Thresholds
         if (state.leadingTeamId === null) {
             if (amount < state.currentBid) throw new Error('Bid below base price');
         } else {
@@ -190,21 +200,21 @@ class AuctionEngine {
         // Mutation inside live memory state machine (O(1))
         state.bidHistory.push({ bid: state.currentBid, leader: state.leadingTeamId });
         state.currentBid = amount;
-        state.leadingTeamId = teamId;
+        state.leadingTeamId = String(teamId);
         state.version += 1;
 
         // Log to sliding window stream
-        return this.logEvent(state, 'BID_PLACED', { b: amount, t: teamId, v: state.version });
+        return this.logEvent(state, 'BID_PLACED', { b: amount, t: String(teamId), v: state.version });
     }
 
     /**
-     * Sell Player - Dequeue database writes from live thread
+     * Sell Player - Atomic Transition and Authoritative Persistence
      */
-    sellPlayer(auctionId) {
+    async sellPlayer(auctionId) {
         const idStr = String(auctionId);
         const state = this.rooms.get(idStr);
-        if (!state || !state.currentPlayerId || !state.leadingTeamId) {
-            throw new Error('No active bid transaction');
+        if (!state || (state.status !== 'ACTIVE' && state.status !== 'PAUSED') || !state.currentPlayerId || !state.leadingTeamId) {
+            throw new Error('No active auction in progress to sell');
         }
 
         const pId = state.currentPlayerId;
@@ -212,7 +222,17 @@ class AuctionEngine {
         const price = state.currentBid;
         const soldAt = new Date(); // capture exact moment of sale
 
-        // Update RAM Store immediately (O(1))
+        const team = state.teams.get(tId);
+        if (!team) {
+            throw new Error('Leading team not found in auction room');
+        }
+
+        const remainingPurse = (team.budget || 0) - (team.spent || 0);
+        if (price > remainingPurse) {
+            throw new Error(`Cannot finalize sale: ${team.name} has insufficient purse (₹${remainingPurse}L left)`);
+        }
+
+        // Immediate State Machine Transition Guard (Prevents double sell re-entrancy)
         state.status = 'SOLD';
         state.version += 1;
 
@@ -226,26 +246,31 @@ class AuctionEngine {
             player.bidHistory = [...state.bidHistory];
         }
 
-        const team = state.teams.get(tId);
-        if (team) {
-            team.spent = (team.spent || 0) + price;
-            if (!team.playerSet.has(pId)) {
-                team.playerSet.add(pId);
-                team.players.push(pId);
-            }
+        team.spent = (team.spent || 0) + price;
+        if (!team.playerSet.has(pId)) {
+            team.playerSet.add(pId);
+            team.players.push(pId);
         }
 
         const currentVersion = state.version;
         const eventDto = this.logEvent(state, 'PLAYER_SOLD', { p: pId, t: tId, b: price, v: currentVersion });
 
-        // Isolated write queue synchronization task
-        this.queueWrite(idStr, async () => {
-            await Promise.all([
-                Player.findByIdAndUpdate(pId, { isSold: true, isUnsold: false, soldTo: tId, soldPrice: price, bidHistory: state.bidHistory, soldAt }),
-                Team.findByIdAndUpdate(tId, { $inc: { spent: price }, $push: { players: pId } })
-            ]);
-            state.lastSavedVersion = currentVersion;
-        });
+        // Reliable Authoritative DB Write
+        await Promise.all([
+            Player.findByIdAndUpdate(pId, {
+                isSold: true,
+                isUnsold: false,
+                soldTo: tId,
+                soldPrice: price,
+                bidHistory: state.bidHistory,
+                soldAt
+            }),
+            Team.findByIdAndUpdate(tId, {
+                $inc: { spent: price },
+                $addToSet: { players: pId }
+            })
+        ]);
+        state.lastSavedVersion = currentVersion;
 
         return eventDto;
     }

@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 const Auction = require('../models/Auction');
 const { signTokens, JWT_REFRESH_SECRET } = require('../middleware/auth');
 
@@ -7,6 +8,9 @@ const { signTokens, JWT_REFRESH_SECRET } = require('../middleware/auth');
 const verifyAdmin = async (req, res) => {
     try {
         const { auctionId, password } = req.body;
+        if (!auctionId || !password) {
+            return res.status(400).json({ success: false, error: 'Auction ID and password are required' });
+        }
         
         let auction = null;
         const isObjectId = /^[a-fA-F0-9]{24}$/.test(auctionId);
@@ -16,8 +20,22 @@ const verifyAdmin = async (req, res) => {
             auction = await Auction.findOne({ slug: auctionId }).select('accessCode _id').lean();
         }
 
-        if (!auction) return res.status(404).json({ success: false, error: 'Auction not found' });
-        if (auction.accessCode !== password) return res.status(401).json({ success: false, error: 'Invalid password' });
+        if (!auction || !auction.accessCode) return res.status(404).json({ success: false, error: 'Auction not found' });
+
+        let isMatch = false;
+        if (auction.accessCode.startsWith('$2a$') || auction.accessCode.startsWith('$2b$')) {
+            isMatch = await bcrypt.compare(String(password), auction.accessCode);
+        } else {
+            // Legacy plaintext fallback
+            isMatch = (auction.accessCode === String(password));
+            if (isMatch) {
+                // Transparently upgrade to bcrypt hash
+                const hashed = await bcrypt.hash(String(password), 10);
+                await Auction.findByIdAndUpdate(auction._id, { accessCode: hashed });
+            }
+        }
+
+        if (!isMatch) return res.status(401).json({ success: false, error: 'Invalid password' });
 
         const { accessToken, refreshToken } = signTokens({
             role: 'host',
@@ -30,8 +48,15 @@ const verifyAdmin = async (req, res) => {
 };
 
 // Super admin login
-const superAdminLogin = (req, res) => {
-    if (req.body.password !== process.env.SUPER_ADMIN_PASSWORD) {
+const superAdminLogin = async (req, res) => {
+    const { password } = req.body;
+    const hashedMasterPassword = process.env.SUPER_ADMIN_PASSWORD || '';
+    try {
+        const isValid = await bcrypt.compare(String(password), hashedMasterPassword);
+        if (!isValid) {
+            return res.status(401).json({ success: false, error: 'Invalid password' });
+        }
+    } catch {
         return res.status(401).json({ success: false, error: 'Invalid password' });
     }
     const { accessToken, refreshToken } = signTokens({ role: 'super_admin' });
@@ -40,10 +65,10 @@ const superAdminLogin = (req, res) => {
 
 // Refresh token
 const refreshToken = (req, res) => {
-    const { refreshToken } = req.body;
-    if (!refreshToken) return res.status(400).json({ error: 'No refresh token' });
+    const { refreshToken: incomingToken } = req.body;
+    if (!incomingToken) return res.status(400).json({ error: 'No refresh token' });
     try {
-        const payload = jwt.verify(refreshToken, JWT_REFRESH_SECRET);
+        const payload = jwt.verify(incomingToken, JWT_REFRESH_SECRET);
         const { role, auctionId } = payload;
         const newPayload = auctionId ? { role, auctionId } : { role };
         const { accessToken, refreshToken: newRefreshToken } = signTokens(newPayload);

@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Lock, Zap } from 'lucide-react';
-import { verifyHostPassword, setTokens } from '@services/auth.service';
+import { verifyHostPassword, setTokens } from '@domains/authentication';
 import Button from '@shared/components/Button';
 import Input from '@shared/components/Input';
 import './Login.css';
 
-export default function Login({ auctionId, isAuthenticated, setIsAuthenticated, config }) {
+export default function AuctioneerLoginPage({ auctionId, isAuthenticated, setIsAuthenticated, config }) {
     const navigate = useNavigate();
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
@@ -35,7 +35,7 @@ export default function Login({ auctionId, isAuthenticated, setIsAuthenticated, 
                 navigate(`/auction/${config?.slug || auctionId}/setup`);
             }
         } catch (err) {
-            setError('Invalid Password');
+            setError(err.response?.data?.error || 'Invalid Password');
         } finally {
             setIsLoading(false);
         }

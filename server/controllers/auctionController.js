@@ -1,26 +1,49 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 const Auction = require('../models/Auction');
 const Team = require('../models/Team');
 const Player = require('../models/Player');
 const AuctionEngine = require('../services/AuctionEngine');
+const { isAuthorizedForAuction } = require('../middleware/auth');
 
 // Create auction
 const createAuction = async (req, res) => {
     try {
-        const auction = new Auction(req.body);
+        const { name, accessCode, categories, roles, isStrictRandom, date } = req.body;
+        if (!name || !accessCode) {
+            return res.status(400).json({ error: "Tournament name and access code are required" });
+        }
+
+        const payload = {
+            name: String(name).trim(),
+            accessCode: await bcrypt.hash(String(accessCode), 10),
+            status: 'draft',
+            isActive: true
+        };
+
+        if (Array.isArray(categories)) payload.categories = categories.map(s => String(s).trim()).filter(Boolean);
+        if (Array.isArray(roles)) payload.roles = roles.map(s => String(s).trim()).filter(Boolean);
+        if (typeof isStrictRandom === 'boolean') payload.isStrictRandom = isStrictRandom;
+        if (date) payload.date = new Date(date);
+
+        const auction = new Auction(payload);
         await auction.save();
-        res.status(201).json(auction);
+
+        // Return without hashed accessCode
+        const result = auction.toObject();
+        delete result.accessCode;
+        res.status(201).json(result);
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
 };
 
-// Get all active (non-archived) auctions
+// Get all active (non-archived) auctions (PUBLIC)
 const getAllAuctions = async (req, res) => {
     try {
         const auctions = await Auction.find({ isArchived: { $ne: true } })
             .sort({ date: -1 })
-            .select('name date accessCode isActive status categories roles slug isArchived archivedAt isStrictRandom')
+            .select('name date isActive status categories roles slug isArchived archivedAt isStrictRandom')
             .lean();
         res.json(auctions);
     } catch (err) {
@@ -28,12 +51,12 @@ const getAllAuctions = async (req, res) => {
     }
 };
 
-// Get archived auctions
+// Get archived auctions (SUPER ADMIN ONLY)
 const getArchivedAuctions = async (req, res) => {
     try {
         const auctions = await Auction.find({ isArchived: true })
             .sort({ archivedAt: -1 })
-            .select('name date accessCode isActive status categories roles slug isArchived archivedAt isStrictRandom')
+            .select('name date isActive status categories roles slug isArchived archivedAt isStrictRandom')
             .lean();
         res.json(auctions);
     } catch (err) {
@@ -49,7 +72,7 @@ const archiveAuction = async (req, res) => {
             auctionId,
             { isArchived: true, archivedAt: new Date() },
             { new: true }
-        );
+        ).select('-accessCode');
         if (!updated) return res.status(404).json({ error: "Auction not found" });
 
         if (AuctionEngine.rooms.has(auctionId)) {
@@ -69,7 +92,7 @@ const restoreAuction = async (req, res) => {
             auctionId,
             { isArchived: false, archivedAt: null },
             { new: true }
-        );
+        ).select('-accessCode');
         if (!updated) return res.status(404).json({ error: "Auction not found" });
         res.json({ success: true, auction: updated });
     } catch (err) {
@@ -80,17 +103,37 @@ const restoreAuction = async (req, res) => {
 // Update auction (using findById + save to trigger pre-save slug hooks if name modified)
 const updateAuction = async (req, res) => {
     try {
-        const auction = await Auction.findById(req.params.id);
+        const auctionId = req.params.id;
+        if (!isAuthorizedForAuction(req.tokenPayload, auctionId)) {
+            return res.status(403).json({ error: "Forbidden: You are not authorized to update this tournament" });
+        }
+
+        const auction = await Auction.findById(auctionId);
         if (!auction) return res.status(404).json({ error: "Auction not found" });
-        Object.assign(auction, req.body);
+
+        const allowedFields = ['name', 'status', 'isActive', 'categories', 'roles', 'isStrictRandom', 'date'];
+        allowedFields.forEach(field => {
+            if (req.body[field] !== undefined) {
+                auction[field] = req.body[field];
+            }
+        });
+
+        // If password is being reset/changed, hash it
+        if (req.body.accessCode) {
+            auction.accessCode = await bcrypt.hash(String(req.body.accessCode), 10);
+        }
+
         await auction.save();
-        res.json({ success: true, auction });
+
+        const result = auction.toObject();
+        delete result.accessCode;
+        res.json({ success: true, auction: result });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
 };
 
-// Init specific auction data (O(1) memory loading after first connection)
+// Init specific auction data (O(1) memory loading after first connection) - PUBLIC / VIEWERS
 const initAuction = async (req, res) => {
     try {
         const { auctionId } = req.params;
@@ -99,9 +142,9 @@ const initAuction = async (req, res) => {
         // Use strict 24-char hex check — mongoose.isValid() incorrectly accepts any 12-char string as ObjectId
         const isObjectId = /^[a-fA-F0-9]{24}$/.test(auctionId);
         if (isObjectId) {
-            auction = await Auction.findById(auctionId).select('name accessCode isActive status categories roles slug isArchived isStrictRandom').lean();
+            auction = await Auction.findById(auctionId).select('name isActive status categories roles slug isArchived isStrictRandom').lean();
         } else {
-            auction = await Auction.findOne({ slug: auctionId }).select('name accessCode isActive status categories roles slug isArchived isStrictRandom').lean();
+            auction = await Auction.findOne({ slug: auctionId }).select('name isActive status categories roles slug isArchived isStrictRandom').lean();
         }
 
         if (!auction || auction.isArchived) return res.status(404).json({ error: "Auction not found or archived" });

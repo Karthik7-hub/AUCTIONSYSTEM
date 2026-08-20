@@ -1,0 +1,203 @@
+/* ============================================
+   TOURNAMENT SETUP TOPBAR & PILL NAVIGATION
+   ============================================ */
+
+.setup-topbar {
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 var(--sp-8);
+  height: 68px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  gap: var(--sp-4);
+  flex-shrink: 0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.setup-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Premium Brand Logo Mark */
+.setup-brand-logo-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.setup-brand-logo-mark:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.45);
+}
+
+.setup-brand-logo-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.setup-brand-logo-icon {
+  width: 21px;
+  height: 21px;
+  color: #ffffff;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+
+.setup-brand-text-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.setup-brand-title {
+  font-size: 1.15rem;
+  font-weight: 850;
+  color: var(--text-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.setup-brand-subtitle {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* Center Pill Navigation Container */
+.setup-nav-tabs {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background-color: var(--bg-elevated);
+  padding: 5px 6px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+@media (min-width: 768px) {
+  .setup-nav-tabs {
+    display: flex;
+  }
+}
+
+/* Individual Pill Navigation Tab */
+.setup-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 22px;
+  height: 38px;
+  border-radius: 9999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.setup-tab-icon {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.setup-tab-btn:hover {
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.theme-light .setup-tab-btn:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+/* Active Pill Tab */
+.setup-tab-btn.active {
+  background-color: var(--bg-card) !important;
+  color: var(--accent) !important;
+  font-weight: 800;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.theme-light .setup-tab-btn.active {
+  background-color: #ffffff !important;
+  color: #2563eb !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.setup-topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  flex: 1;
+  flex-shrink: 0;
+}
+
+/* --- MOBILE RESPONSIVE HEADER FIXES --- */
+@media (max-width: 768px) {
+  .setup-topbar {
+    padding: 0 1rem;
+    height: 60px;
+    gap: 0.5rem;
+  }
+
+  .setup-topbar-left {
+    flex: 1;
+    min-width: 0;
+    gap: 0.5rem;
+  }
+
+  .setup-brand-logo-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .setup-brand-logo-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .setup-brand-title {
+    font-size: 1rem;
+    max-width: 180px;
+  }
+
+  .setup-topbar-right {
+    flex: initial;
+    flex-shrink: 0;
+  }
+}

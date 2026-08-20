@@ -1,0 +1,63 @@
+/* ============================================
+   SUPER ADMIN HEADER STYLES
+   ============================================ */
+
+.super-dashboard-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--sp-8);
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-8);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (min-width: 768px) {
+  .super-dashboard-header {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.super-dashboard-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.super-dashboard-title {
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.super-dashboard-subtitle {
+  font-size: var(--text-secondary);
+  color: var(--text-muted);
+  margin: var(--sp-1) 0 0 0;
+}
+
+.super-title-row-icon-bg {
+  width: 48px;
+  height: 48px;
+  background-color: var(--danger-muted);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.super-title-row-icon-bg svg {
+  color: var(--danger);
+}
+
+.super-header-btn-row {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+}

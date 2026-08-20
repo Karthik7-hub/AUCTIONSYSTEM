@@ -1,0 +1,896 @@
+/* ========================================================
+   OUTCOME VIEW (SOLD / UNSOLD SHOWCASE)
+   Pixel-Perfect 1:1 Match with Broadcast Reference Guide
+   ======================================================== */
+
+.live-auction__outcome-screen {
+  position: relative;
+  width: 100%;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 120px);
+}
+
+/* ========================================================
+   1. DESKTOP VIEW CONTAINER (>= 768px)
+   ======================================================== */
+.live-auction__outcome-desktop-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.live-auction__outcome-top-grid {
+  display: grid;
+  grid-template-columns: minmax(360px, 420px) 1.3fr;
+  gap: 2rem;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+  align-items: stretch;
+}
+
+/* Common Desktop Card Base */
+.live-auction__outcome-card {
+  position: relative;
+  background: linear-gradient(180deg, #0f1524 0%, #0a0e19 100%);
+  border-radius: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  padding: 2rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 490px;
+  box-sizing: border-box;
+}
+
+/* Strike #3 card impact shudder */
+.card-impact-pulse {
+  animation: outcomeCardRecoil 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes outcomeCardRecoil {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.012) translateY(-2px); box-shadow: 0 24px 60px rgba(34, 197, 94, 0.25); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+.outcome--unsold .card-impact-pulse {
+  animation: outcomeCardRecoilUnsold 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes outcomeCardRecoilUnsold {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.012) translateY(-2px); box-shadow: 0 24px 60px rgba(239, 68, 68, 0.25); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* 1. LEFT CARD: PLAYER HERO SHOWCASE */
+.live-auction__outcome-card--player {
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+
+.live-auction__outcome-player-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.live-auction__outcome-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 16px;
+  border-radius: 9999px;
+  border: 1.5px solid #22c55e;
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.3);
+}
+
+/* Unsold mode pill accents */
+.pill-badge--unsold {
+  border-color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  color: #f87171 !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.3) !important;
+}
+
+.live-auction__outcome-avatar-stage {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  margin: 1.25rem auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-auction__outcome-avatar-glow {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.2) 0%, rgba(34, 197, 94, 0.12) 50%, transparent 70%);
+  filter: blur(14px);
+}
+
+.avatar-glow--unsold {
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.12) 50%, transparent 70%) !important;
+}
+
+.live-auction__outcome-avatar-ring-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.22);
+  animation: avatarRingRotate 40s linear infinite;
+}
+
+.live-auction__outcome-avatar-ring-inner {
+  position: absolute;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.8) 0%, rgba(10, 15, 26, 0.95) 100%);
+}
+
+@keyframes avatarRingRotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.live-auction__outcome-silhouette-wrap {
+  position: relative;
+  z-index: 2;
+  width: 150px;
+  height: 175px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.95));
+}
+
+.live-auction__outcome-silhouette-wrap svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ========================================================
+   GIANT BROADCAST RUBBER STAMP (SOLD / UNSOLD)
+   ======================================================== */
+.live-auction__rubber-stamp-container {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-13deg) scale(2.2);
+  opacity: 0;
+  z-index: 15;
+  pointer-events: none;
+  width: max-content;
+}
+
+.live-auction__rubber-stamp-container.stamp-slammed {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-13deg) scale(1);
+  animation: giantStampSlam 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes giantStampSlam {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-13deg) scale(2.6);
+    filter: blur(6px);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-13deg) scale(0.92);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-13deg) scale(1);
+  }
+}
+
+.live-auction__rubber-stamp-outer-box {
+  border: 4.5px solid currentColor;
+  border-radius: 14px;
+  padding: 4px;
+  box-shadow: 0 0 35px currentColor, 0 14px 40px rgba(0, 0, 0, 0.95);
+  background: rgba(8, 13, 25, 0.95);
+}
+
+.live-auction__rubber-stamp-inner-box {
+  border: 2.5px dashed currentColor;
+  border-radius: 8px;
+  padding: 8px 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-auction__rubber-stamp-title {
+  font-family: 'Montserrat', Impact, 'Arial Black', sans-serif;
+  font-size: 3.4rem;
+  font-weight: 950;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1;
+  text-shadow: 0 0 22px currentColor;
+}
+
+/* Sold Theme Stamp (Emerald) */
+.rubber-stamp--sold {
+  color: #22c55e;
+  filter: drop-shadow(0 0 24px rgba(34, 197, 94, 0.95));
+}
+
+/* Unsold Theme Stamp (Crimson Red) */
+.rubber-stamp--unsold {
+  color: #ef4444;
+  filter: drop-shadow(0 0 24px rgba(239, 68, 68, 0.95));
+}
+
+.live-auction__outcome-player-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.live-auction__outcome-player-name {
+  font-size: 2.35rem;
+  font-weight: 950;
+  font-style: italic;
+  color: #ffffff;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+  max-width: 360px;
+  word-break: break-word;
+}
+
+.live-auction__outcome-base-price-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 0.25rem;
+}
+
+.live-auction__outcome-base-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #64748b;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.live-auction__outcome-base-val {
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: #ffffff;
+  font-family: monospace;
+  letter-spacing: -0.02em;
+}
+
+/* 2. RIGHT CARD: ACQUIRED BY, SOLD FOR, 3D PODIUM & GAVEL */
+.live-auction__outcome-card--outcome {
+  align-items: center;
+  text-align: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.live-auction__outcome-acquired-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+.live-auction__outcome-acquired-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.live-auction__outcome-team-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 22px 6px 8px;
+  background: #080d19;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.live-auction__outcome-team-pill--unsold {
+  padding: 6px 28px;
+  color: #ef4444;
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  border: 1.5px solid rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.12);
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.25);
+}
+
+.live-auction__outcome-team-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1rem;
+}
+
+.live-auction__outcome-team-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.live-auction__outcome-team-name {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.live-auction__outcome-sold-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.live-auction__outcome-sold-for-title {
+  color: #22c55e;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+}
+
+.live-auction__outcome-sold-for-title--unsold {
+  color: #ef4444 !important;
+  text-shadow: 0 0 14px rgba(239, 68, 68, 0.5) !important;
+}
+
+/* ========================================================
+   PHYSICAL AUCTION PODIUM ARENA
+   ======================================================== */
+.live-auction__podium-arena {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 260px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* 1. FIXED WIDE 3D PODIUM PLATFORM */
+.live-auction__podium-platform-wrap {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.live-auction__podium-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 26px rgba(0, 0, 0, 0.95));
+}
+
+/* Sold Pulse Keyframes (Green) */
+.podium--sold .platform-pulse-1 { animation: platformImpactPulse1 0.45s ease-out; }
+.podium--sold .platform-pulse-2 { animation: platformImpactPulse2 0.45s ease-out; }
+.podium--sold .platform-pulse-3 { animation: platformImpactPulse3 0.5s ease-out; }
+
+@keyframes platformImpactPulse1 {
+  0%   { filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0)); }
+  35%  { filter: drop-shadow(0 0 30px rgba(34, 197, 94, 0.95)) drop-shadow(0 0 55px rgba(74, 222, 128, 0.6)); }
+  100% { filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0)); }
+}
+
+@keyframes platformImpactPulse2 {
+  0%   { filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0)); }
+  35%  { filter: drop-shadow(0 0 38px rgba(34, 197, 94, 1)) drop-shadow(0 0 70px rgba(74, 222, 128, 0.75)); }
+  100% { filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0)); }
+}
+
+@keyframes platformImpactPulse3 {
+  0%   { filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0)); }
+  35%  { filter: drop-shadow(0 0 60px rgba(34, 197, 94, 1)) drop-shadow(0 0 100px rgba(74, 222, 128, 0.95)); }
+  100% { filter: drop-shadow(0 0 30px rgba(34, 197, 94, 0.8)); }
+}
+
+/* Unsold Pulse Keyframes (Pure Crimson Red - NO Green) */
+.podium--unsold .platform-pulse-1 { animation: platformImpactPulseUnsold1 0.45s ease-out; }
+.podium--unsold .platform-pulse-2 { animation: platformImpactPulseUnsold2 0.45s ease-out; }
+.podium--unsold .platform-pulse-3 { animation: platformImpactPulseUnsold3 0.5s ease-out; }
+
+@keyframes platformImpactPulseUnsold1 {
+  0%   { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
+  35%  { filter: drop-shadow(0 0 30px rgba(239, 68, 68, 0.95)) drop-shadow(0 0 55px rgba(248, 113, 113, 0.6)); }
+  100% { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
+}
+
+@keyframes platformImpactPulseUnsold2 {
+  0%   { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
+  35%  { filter: drop-shadow(0 0 38px rgba(239, 68, 68, 1)) drop-shadow(0 0 70px rgba(248, 113, 113, 0.75)); }
+  100% { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
+}
+
+@keyframes platformImpactPulseUnsold3 {
+  0%   { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
+  35%  { filter: drop-shadow(0 0 60px rgba(239, 68, 68, 1)) drop-shadow(0 0 100px rgba(248, 113, 113, 0.95)); }
+  100% { filter: drop-shadow(0 0 30px rgba(239, 68, 68, 0.8)); }
+}
+
+/* Sold Final Glow (Emerald) */
+.podium--sold .platform-final-glow {
+  filter: drop-shadow(0 0 36px rgba(34, 197, 94, 0.85));
+}
+
+/* Unsold Final Glow (Crimson Red) */
+.podium--unsold .platform-final-glow--unsold {
+  filter: drop-shadow(0 0 36px rgba(239, 68, 68, 0.85));
+}
+
+/* Impact Sparks */
+.live-auction__platform-sparks {
+  animation: sparksFade 0.45s ease-out forwards;
+}
+
+@keyframes sparksFade {
+  0%   { opacity: 0; transform: scale(0.7); }
+  35%  { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+
+/* Radiant Aura Beams */
+.live-auction__podium-aura-beams {
+  animation: auraBeamsShine 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes auraBeamsShine {
+  0%   { opacity: 0.6; transform: scaleY(0.85); }
+  100% { opacity: 1; transform: scaleY(1.05); }
+}
+
+/* 2. 3D METALLIC PRICE / PASSED NUMBER */
+.live-auction__3d-price-number {
+  position: absolute;
+  left: 42%;
+  bottom: 60px;
+  transform: translateX(-42%);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.live-auction__3d-number-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-family: monospace;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.live-auction__3d-currency {
+  font-size: 3.1rem;
+  font-weight: 800;
+  color: #cbd5e1;
+  margin-right: 4px;
+  transform: translateY(-5px) rotate(-4deg);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.live-auction__3d-value {
+  font-size: 6.2rem;
+  font-weight: 950;
+  color: #ffffff;
+  letter-spacing: -0.04em;
+  text-shadow: 
+    0 1px 0 #f1f5f9,
+    0 2px 0 #e2e8f0,
+    0 3px 0 #cbd5e1,
+    0 4px 0 #94a3b8,
+    0 6px 0 #64748b,
+    0 8px 1px rgba(0,0,0,0.5),
+    0 14px 28px rgba(0,0,0,0.95);
+  transition: all 0.35s ease;
+}
+
+/* 3D PASSED Text in Crimson Red Theme */
+.live-auction__3d-number-row--unsold {
+  position: relative;
+  left: 20px;
+}
+
+.live-auction__3d-value--passed {
+  font-size: 4.6rem;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 
+    0 1px 0 #fca5a5,
+    0 2px 0 #f87171,
+    0 4px 0 #ef4444,
+    0 0 35px rgba(239, 68, 68, 1),
+    0 0 70px rgba(220, 38, 38, 0.9),
+    0 12px 24px rgba(0, 0, 0, 0.95);
+  animation: passedPulse 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes passedPulse {
+  0%   { filter: brightness(1) drop-shadow(0 0 16px rgba(239, 68, 68, 0.6)); }
+  100% { filter: brightness(1.35) drop-shadow(0 0 45px rgba(239, 68, 68, 1)); }
+}
+
+/* Step 5: Final Number Glow (Sold Mode) */
+.price-number-glowing .live-auction__3d-value:not(.live-auction__3d-value--passed) {
+  color: #ffffff;
+  text-shadow: 
+    0 1px 0 #a7f3d0,
+    0 2px 0 #4ade80,
+    0 4px 0 #22c55e,
+    0 0 35px rgba(74, 222, 128, 1),
+    0 0 70px rgba(34, 197, 94, 0.9),
+    0 14px 28px rgba(0,0,0,0.95);
+  animation: finalNeonPulse 2s ease-in-out infinite alternate;
+}
+
+.price-number-glowing .live-auction__3d-currency {
+  color: #86efac;
+  text-shadow: 0 0 22px rgba(74, 222, 128, 0.95);
+}
+
+@keyframes finalNeonPulse {
+  0%   { filter: brightness(1) drop-shadow(0 0 14px rgba(34, 197, 94, 0.5)); }
+  100% { filter: brightness(1.35) drop-shadow(0 0 38px rgba(34, 197, 94, 1)); }
+}
+
+/* 3. 3D GAVEL HAMMER - Sold (Green Glow) / Unsold (Red Glow) */
+.live-auction__hammer-interactive-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+}
+
+.hammer-visible { opacity: 1; }
+.hammer-disappeared { opacity: 0; transform: scale(0.85) translateY(-25px); }
+
+/* Green drop shadow for Sold */
+.podium--sold .live-auction__hammer-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 24px rgba(34, 197, 94, 0.85));
+}
+
+/* Red drop shadow for Unsold */
+.podium--unsold .live-auction__hammer-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 24px rgba(239, 68, 68, 0.85)) !important;
+}
+
+/* Handle pivot anchor at pommel knob (340, 167) */
+.live-auction__hammer-arm-group {
+  transform-origin: 340px 167px;
+}
+
+/* 3-Beat Distinct Hit Cycles */
+.stage-0 .live-auction__hammer-arm-group,
+.stage-1 .live-auction__hammer-arm-group {
+  animation: hitAndRetract1 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stage-2 .live-auction__hammer-arm-group {
+  animation: hitAndRetract2 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stage-3 .live-auction__hammer-arm-group {
+  animation: hitAndRetract3 0.48s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes hitAndRetract1 {
+  0%   { transform: rotate(-4deg) translateY(-14px); }
+  25%  { transform: rotate(-16deg) translateY(-22px); }
+  60%  { transform: rotate(28deg) translateY(12px); }
+  80%  { transform: rotate(-2deg) translateY(-6px); }
+  100% { transform: rotate(-4deg) translateY(-14px); }
+}
+
+@keyframes hitAndRetract2 {
+  0%   { transform: rotate(-4deg) translateY(-14px); }
+  25%  { transform: rotate(-20deg) translateY(-26px); }
+  60%  { transform: rotate(30deg) translateY(14px); }
+  80%  { transform: rotate(-2deg) translateY(-8px); }
+  100% { transform: rotate(-4deg) translateY(-14px); }
+}
+
+@keyframes hitAndRetract3 {
+  0%   { transform: rotate(-4deg) translateY(-14px); }
+  25%  { transform: rotate(-24deg) translateY(-30px); }
+  60%  { transform: rotate(32deg) translateY(16px); }
+  82%  { transform: rotate(-3deg) translateY(-8px); }
+  100% { transform: rotate(-4deg) translateY(-14px); }
+}
+
+.podium--sold .stage-3 .live-auction__hammer-arm-group {
+  filter: drop-shadow(0 0 55px rgba(34, 197, 94, 1));
+}
+
+.podium--unsold .stage-3 .live-auction__hammer-arm-group {
+  filter: drop-shadow(0 0 55px rgba(239, 68, 68, 1)) !important;
+}
+
+/* ========================================================
+   2. UNIFIED MOBILE VIEW (< 768px)
+   ======================================================== */
+.live-auction__outcome-mobile-view {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .live-auction__outcome-screen {
+    min-height: auto;
+    padding: 0.5rem;
+  }
+
+  .live-auction__outcome-desktop-view {
+    display: none;
+  }
+
+  .live-auction__outcome-mobile-view {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 0.25rem 0.5rem;
+    box-sizing: border-box;
+  }
+
+  .live-auction__mobile-unified-card {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    background: linear-gradient(180deg, #0d1424 0%, #080d19 100%);
+    border-radius: 1.85rem;
+    border: 1.5px solid rgba(34, 197, 94, 0.4);
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.85), 0 0 30px rgba(34, 197, 94, 0.15);
+    padding: 1.25rem 1.15rem 1.45rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .mobile-card--unsold {
+    border-color: rgba(239, 68, 68, 0.4) !important;
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.85), 0 0 30px rgba(239, 68, 68, 0.15) !important;
+  }
+
+  /* Top Header Capsule Pills */
+  .mobile-card__top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    position: relative;
+    z-index: 3;
+  }
+
+  .mobile-card__pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    border: 1.5px solid #22c55e;
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
+  }
+
+  /* Watermark Silhouette in Background */
+  .mobile-card__silhouette-watermark {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 110px;
+    height: 130px;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 1;
+    color: #ffffff;
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.15));
+    overflow: hidden;
+  }
+
+  .mobile-card__silhouette-watermark svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Player Name */
+  .mobile-card__player-name {
+    font-size: 2.05rem;
+    font-weight: 950;
+    font-style: italic;
+    color: #ffffff;
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    margin: 1.1rem 0 0.35rem;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+    position: relative;
+    z-index: 3;
+    max-width: 290px;
+    word-break: break-word;
+  }
+
+  /* Team Divider */
+  .mobile-card__team-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 260px;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 3;
+  }
+
+  .mobile-card__team-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .mobile-card__team-title {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #94a3b8;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Status Capsule: SOLD */
+  .mobile-card__status-capsule {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 28px;
+    border-radius: 9999px;
+    font-size: 1.25rem;
+    font-weight: 950;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin: 0.2rem 0 0.4rem;
+    position: relative;
+    z-index: 3;
+  }
+
+  .status-capsule--sold {
+    border: 2px solid #22c55e;
+    background: rgba(34, 197, 94, 0.16);
+    color: #4ade80;
+    box-shadow: 0 0 22px rgba(34, 197, 94, 0.55), inset 0 0 10px rgba(34, 197, 94, 0.2);
+  }
+
+  .status-capsule--unsold {
+    border: 2px solid #ef4444;
+    background: rgba(239, 68, 68, 0.16);
+    color: #f87171;
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.55), inset 0 0 10px rgba(239, 68, 68, 0.2);
+  }
+
+  /* 3D Platform & Gavel Arena Wrap */
+  .mobile-card__podium-wrap {
+    width: 100%;
+    height: 215px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 3;
+    margin-bottom: 0.35rem;
+  }
+
+  .mobile-card__podium-wrap .live-auction__podium-arena {
+    transform: scale(0.9);
+    transform-origin: bottom center;
+  }
+
+  /* Bottom Base Price */
+  .mobile-card__bottom-base {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    width: 100%;
+    padding-top: 0.55rem;
+    position: relative;
+    z-index: 3;
+  }
+
+  .mobile-card__base-label {
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #64748b;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .mobile-card__base-value {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #ffffff;
+    font-family: monospace;
+    letter-spacing: -0.02em;
+  }
+}

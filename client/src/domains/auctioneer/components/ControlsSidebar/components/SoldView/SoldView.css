@@ -1,0 +1,7 @@
+/* ============================================
+   SOLD VIEW (ACQUIRED PLAYERS & WINNING BIDS)
+   ============================================ */
+
+.sidebar__card--sold {
+  border: 1px solid var(--border);
+}

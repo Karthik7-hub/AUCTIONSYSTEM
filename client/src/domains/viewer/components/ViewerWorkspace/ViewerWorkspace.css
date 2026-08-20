@@ -1,0 +1,232 @@
+/* ViewerScreen Scoped Styles using BEM standard */
+
+.viewer {
+  height: 100dvh;
+  background-color: var(--bg-base, #0a0e19);
+  color: var(--text-primary, #ffffff);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ============================================
+   1. DESKTOP BROADCAST TOPBAR (Unified Sticky Header Stack)
+   ============================================ */
+.viewer__header {
+  background-color: var(--bg-base, #0a0e19);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  flex-shrink: 0;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  border-bottom: none;
+  margin: 0;
+  padding: 0;
+}
+
+.viewer__header-content {
+  max-width: 86rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+/* CENTER FLOATING PILL NAVIGATION */
+.viewer__desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(13, 19, 33, 0.92);
+  padding: 5px 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: all 0.25s ease;
+}
+
+.viewer__desktop-nav:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 20px rgba(59, 130, 246, 0.18);
+}
+
+.viewer__nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 22px !important;
+  height: 38px;
+  border-radius: 9999px !important;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #94a3b8;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+  box-shadow: none !important;
+}
+
+.viewer__nav-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff;
+}
+
+.viewer__nav-btn--active {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+  font-weight: 800;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45) !important;
+}
+
+.viewer__live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background-color: #22c55e;
+  animation: viewerLivePulse 1.5s ease infinite;
+  flex-shrink: 0;
+}
+
+@keyframes viewerLivePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.5); }
+  50%       { box-shadow: 0 0 0 4px rgba(34,197,94,0); }
+}
+
+/* ============================================
+   2. MAIN CONTENT AREA
+   ============================================ */
+.viewer__main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 0;
+}
+
+.viewer__panel {
+  max-width: 86rem;
+  margin: 0 auto;
+  padding: var(--sp-4, 1rem) var(--sp-6, 1.5rem) var(--sp-12, 3rem);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Zero top gap for Players roster panel so header stacks continuously */
+.viewer__panel--players {
+  padding-top: 0 !important;
+}
+
+/* ============================================
+   3. MOBILE BOTTOM NAVIGATION (Full-Width Responsive Grid)
+   ============================================ */
+.viewer__mobile-nav {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .viewer__mobile-nav {
+    display: block !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 100;
+    background: rgba(10, 14, 25, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.6);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .viewer__mobile-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    height: 60px;
+    margin: 0 auto;
+    padding: 0 4px;
+    box-sizing: border-box;
+  }
+
+  .viewer__mobile-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    gap: 3px;
+    padding: 6px 0;
+    transition: color 0.15s ease, transform 0.15s ease;
+    box-sizing: border-box;
+  }
+
+  .viewer__mobile-nav-btn:active {
+    transform: scale(0.94);
+  }
+
+  .viewer__mobile-nav-icon-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+  }
+
+  .viewer__mobile-nav-icon-wrapper svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.2;
+  }
+
+  .viewer__mobile-nav-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .viewer__mobile-nav-btn--active {
+    color: #3b82f6 !important;
+  }
+
+  .viewer__mobile-nav-btn--active .viewer__mobile-nav-label {
+    color: #60a5fa;
+    font-weight: 850;
+  }
+
+  .viewer__mobile-nav-btn--active .viewer__mobile-nav-icon-wrapper svg {
+    filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.6));
+  }
+
+  .viewer__mobile-nav-badge {
+    position: absolute;
+    top: -1px;
+    right: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+    border: 1px solid rgba(10, 14, 25, 0.9);
+  }
+}

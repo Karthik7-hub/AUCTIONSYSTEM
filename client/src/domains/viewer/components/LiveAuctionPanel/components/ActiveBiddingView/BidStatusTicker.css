@@ -1,0 +1,161 @@
+/* ============================================
+   BID STATUS TICKER & LEADER CARD
+   ============================================ */
+
+.live-auction__card-container--bid {
+  align-items: center;
+  text-align: center;
+  height: auto;
+  min-height: 480px;
+  justify-content: space-between;
+  padding: 2.5rem 2rem;
+  background: linear-gradient(180deg, #131b2e 0%, #111827 100%);
+  border-radius: 1.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.live-auction__right-glow-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.live-auction__indicator-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.live-auction__indicator-glow {
+  position: relative;
+  display: flex;
+  height: 8px;
+  width: 8px;
+}
+
+.live-auction__indicator-ping {
+  position: absolute;
+  display: inline-flex;
+  height: 100%;
+  width: 100%;
+  border-radius: 9999px;
+  background-color: #ef4444;
+  opacity: 0.75;
+  animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.live-auction__indicator-dot {
+  position: relative;
+  display: inline-flex;
+  border-radius: 9999px;
+  height: 8px;
+  width: 8px;
+  background-color: #ef4444;
+}
+
+.live-auction__bids-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #ef4444;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.live-auction__current-bid-row {
+  font-size: 6.5rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  margin: 1rem 0;
+}
+
+.live-auction__current-bid-curr {
+  font-size: 3.25rem;
+  color: #94a3b8;
+  margin-right: 0.5rem;
+  font-weight: 900;
+}
+
+.live-auction__current-bid-unit {
+  font-size: 2.25rem;
+  color: #94a3b8;
+  margin-left: 0.5rem;
+  font-weight: 900;
+}
+
+.live-auction__leader-wrapper {
+  width: 100%;
+  max-width: 380px;
+  position: relative;
+  z-index: 1;
+}
+
+.live-auction__leader-card {
+  width: 100%;
+  background-color: #090e1a;
+  border-radius: 1rem;
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+}
+
+.live-auction__leader-card-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: left;
+}
+
+.live-auction__leader-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.live-auction__leader-label {
+  font-size: 0.65rem;
+  color: #64748b;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.live-auction__leader-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.live-auction__status-waiting {
+  font-size: 0.95rem;
+  color: #64748b;
+  font-weight: 600;
+  padding: 1rem 0;
+}

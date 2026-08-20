@@ -1,0 +1,34 @@
+.pause-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal, 500);
+    background-color: rgba(9, 11, 22, 0.92);
+    backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-6);
+    color: #ffffff;
+    text-align: center;
+}
+
+.pause-overlay-icon {
+    width: 64px;
+    height: 64px;
+    color: var(--warning);
+    animation: pulse 2s infinite ease-in-out;
+}
+
+.pause-overlay h2 {
+    font-size: var(--text-hero);
+    font-weight: var(--weight-black);
+    letter-spacing: 0.05em;
+    margin: 0;
+}
+
+.pause-overlay-btn {
+    padding: var(--sp-3) var(--sp-8);
+    font-size: var(--text-sub);
+    border-radius: var(--radius-xl);
+}

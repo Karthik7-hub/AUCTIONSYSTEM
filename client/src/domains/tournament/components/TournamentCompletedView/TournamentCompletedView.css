@@ -1,0 +1,45 @@
+/* Tournament Completed View Styles */
+
+.completed-view-workspace {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+    padding: var(--sp-8);
+}
+
+.completed-view-icon-wrapper {
+    width: 4.5rem;
+    height: 4.5rem;
+    background-color: rgba(34, 197, 94, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #22c55e;
+    border: 2px solid #22c55e;
+    margin-bottom: var(--sp-4);
+}
+
+.completed-view-title {
+    font-size: var(--text-card);
+    font-weight: var(--weight-black);
+    color: var(--text-primary);
+    margin-bottom: var(--sp-2);
+}
+
+.completed-view-desc {
+    color: var(--text-muted);
+    font-size: var(--text-secondary);
+    max-width: 360px;
+    line-height: 1.6;
+    margin: 0 auto var(--sp-6);
+}
+
+.completed-view-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+}

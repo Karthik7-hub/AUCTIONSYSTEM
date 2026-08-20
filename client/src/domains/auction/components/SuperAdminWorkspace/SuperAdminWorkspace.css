@@ -1,0 +1,14 @@
+/* ============================================
+   SUPER ADMIN WORKSPACE ROOT LAYOUT SHELL
+   ============================================ */
+
+.super-admin-page {
+  min-height: 100vh;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+}
+
+.super-admin-page > .container {
+  padding-top: var(--sp-8);
+  padding-bottom: var(--sp-12);
+}

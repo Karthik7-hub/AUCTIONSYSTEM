@@ -1,0 +1,10 @@
+/* ============================================
+   MOBILE BOTTOM SHEET ADD/EDIT PLAYER MODAL
+   ============================================ */
+
+.players-setup__modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-2) 0;
+}

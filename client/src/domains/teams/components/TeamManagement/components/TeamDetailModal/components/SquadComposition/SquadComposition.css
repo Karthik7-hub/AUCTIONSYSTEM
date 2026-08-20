@@ -1,0 +1,115 @@
+/* ============================================
+   SQUAD COMPOSITION & METRICS GRID
+   ============================================ */
+
+.team-edit-modal__stats-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.team-edit-modal__stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2-5);
+}
+
+.team-edit-modal__stats-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-2-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.team-edit-modal__stats-header-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.team-edit-modal__stats-label {
+  font-size: var(--text-micro);
+  color: var(--text-muted);
+  font-weight: var(--weight-medium);
+}
+
+.team-edit-modal__stats-value {
+  font-size: var(--text-sub);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.team-edit-modal__stats-subtext {
+  font-size: var(--text-caption);
+  color: var(--text-muted);
+  font-weight: normal;
+}
+
+.team-edit-modal__progress-bar {
+  height: 4px;
+  background-color: var(--bg-base);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.team-edit-modal__progress-fill--players {
+  height: 100%;
+  background-color: var(--accent);
+}
+
+.team-edit-modal__progress-fill--purse {
+  height: 100%;
+  background-color: var(--success);
+}
+
+.team-edit-modal__progress-fill--spent {
+  height: 100%;
+  background-color: #f59e0b;
+}
+
+.team-edit-modal__composition-box {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-2-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.team-edit-modal__composition-header {
+  font-size: var(--text-micro);
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.team-edit-modal__composition-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.team-edit-modal__composition-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  padding: 3px 8px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-caption);
+  color: var(--text-secondary);
+}
+
+.team-edit-modal__composition-pill-count {
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}

@@ -1,0 +1,17 @@
+/* ResultsPanel Container Scoped Styles */
+
+.results-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+  padding: 0;
+  max-width: 1040px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .results-container {
+    gap: var(--sp-5);
+  }
+}

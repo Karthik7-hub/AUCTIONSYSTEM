@@ -26,7 +26,7 @@ const AuctionSchema = new mongoose.Schema({
     },
     isArchived: { type: Boolean, default: false },
     archivedAt: { type: Date, default: null }
-});
+}, { timestamps: true });
 
 // Function to convert name to URL-friendly slug
 const slugify = (text) => {
@@ -39,7 +39,7 @@ const slugify = (text) => {
         .replace(/\-\-+/g, '-');            // Replace multiple - with single -
 };
 
-AuctionSchema.pre('save', async function(next) {
+AuctionSchema.pre('save', async function (next) {
     if (!this.isModified('name') && this.slug) {
         return next();
     }

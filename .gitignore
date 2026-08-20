@@ -61,3 +61,12 @@ coverage/
 .parcel-cache
 .turbo/
 .vercel
+
+# Backups & Local Utility Scripts
+backups/
+**/backups/
+server/backups/
+server/scripts/
+**/scripts/
+
+docs/

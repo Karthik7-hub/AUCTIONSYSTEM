@@ -1,0 +1,85 @@
+/* ============================================
+   BIDDING OVERVIEW & HIGHEST BID CARD
+   ============================================ */
+
+.dashboard__stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.dashboard__stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.dashboard__stats-label {
+  font-size: var(--text-secondary);
+  color: var(--text-muted);
+}
+
+.dashboard__stats-val {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-secondary);
+}
+
+.dashboard__highest-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.dashboard__highest-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  color: var(--warning);
+  letter-spacing: 0.05em;
+}
+
+.dashboard__highest-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.dashboard__highest-player-name {
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dashboard__highest-team-tag {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.dashboard__highest-price {
+  font-size: var(--text-sub);
+  font-weight: var(--weight-black);
+  color: var(--accent-light);
+  white-space: nowrap;
+}
+
+.dashboard__highest-empty {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 4px 0;
+}

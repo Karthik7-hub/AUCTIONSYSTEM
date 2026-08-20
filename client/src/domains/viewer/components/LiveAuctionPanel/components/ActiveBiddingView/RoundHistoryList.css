@@ -1,0 +1,59 @@
+/* ============================================
+   ROUND BIDDING HISTORY LIST STYLES
+   ============================================ */
+
+.live-auction__history-section {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0 0.25rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+}
+
+.live-auction__history-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.75rem;
+  flex-shrink: 0;
+}
+
+.live-auction__history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.live-auction__history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+}
+
+.live-auction__history-team-name {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.live-auction__history-bid-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #10b981;
+  letter-spacing: 0.02em;
+}
+
+.live-auction__history-empty {
+  font-size: 0.9rem;
+  color: #64748b;
+  font-style: italic;
+  text-align: center;
+  padding: 1rem 0;
+}

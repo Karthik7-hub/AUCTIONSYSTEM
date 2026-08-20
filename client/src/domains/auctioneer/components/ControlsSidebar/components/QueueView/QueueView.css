@@ -1,0 +1,154 @@
+/* ============================================
+   QUEUE VIEW (UPCOMING PLAYERS & CATEGORIES)
+   ============================================ */
+
+.sidebar__category-group {
+  display: flex;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3-5);
+}
+
+/* Vertical Pill Badge (Matching Reference Image) */
+.sidebar__category-side {
+  width: 36px;
+  border-radius: 9999px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 14px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.sidebar__category-side--active {
+  background-color: #0f172a !important;
+  border-color: #0f172a !important;
+}
+
+.sidebar__category-side--locked {
+  background-color: var(--bg-surface);
+  border-color: var(--border);
+  opacity: 0.6;
+}
+
+.sidebar__category-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sidebar__category-text--active {
+  color: #ffffff !important;
+}
+
+.sidebar__category-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2-5);
+  min-width: 0;
+}
+
+.sidebar__card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: all var(--transition-fast);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.sidebar__card--clickable {
+  cursor: pointer;
+}
+
+.sidebar__card--clickable:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--accent-border);
+  transform: translateX(3px);
+}
+
+.sidebar__card--active {
+  border-color: rgba(79, 124, 255, 0.35);
+}
+
+.sidebar__card--locked {
+  opacity: 0.5;
+  background-color: var(--bg-surface);
+}
+
+.sidebar__card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.sidebar__card-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar__card-title--locked {
+  color: var(--text-muted);
+}
+
+.sidebar__card-status {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sidebar__card-status--active {
+  background-color: var(--accent-muted);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+
+.sidebar__card-status--locked {
+  background-color: var(--bg-elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.sidebar__card-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sidebar__card-value {
+  font-size: 13px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.sidebar__card-value--locked {
+  color: var(--text-muted);
+}

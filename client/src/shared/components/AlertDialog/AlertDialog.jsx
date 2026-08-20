@@ -11,7 +11,7 @@ export default function AlertDialog({
     message = '',
     buttonText = 'Okay',
     type = 'info', // 'info', 'warning', 'success', 'error'
-    theme
+    theme = 'light'
 }) {
     const getThemeConfig = () => {
         switch (type) {
@@ -59,7 +59,7 @@ export default function AlertDialog({
             maxWidth="26rem"
         >
             <div style={{ padding: 'var(--sp-2) 0 var(--sp-4) 0' }}>
-                <p style={{ fontSize: 'var(--text-secondary)', color: 'var(--text-secondary-dark)', lineHeight: 1.5 }}>
+                <p style={{ fontSize: 'var(--text-secondary)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                     {message}
                 </p>
                 

@@ -1,0 +1,52 @@
+/* ============================================
+   LIVE SPECTATOR ARENA — ROOT WRAPPER
+   ============================================ */
+
+/* Root wrapper holds both desktop and mobile views */
+.live-auction__wrapper {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .live-auction__wrapper {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Toggle views based on breakpoint */
+.live-auction__mobile-view {
+  display: none;
+}
+
+/* ============================================
+   GLOBAL / ROOT KEYFRAME ANIMATIONS
+   ============================================ */
+
+@keyframes pulseGlow {
+  0% {
+    transform: scale(1);
+    opacity: 0.12;
+  }
+
+  100% {
+    transform: scale(1.15);
+    opacity: 0.22;
+  }
+}
+
+/* ============================================
+   MOBILE BREAKPOINT — Switch views
+   ============================================ */
+
+@media (max-width: 767px) {
+  .live-auction__desktop-view {
+    display: none !important;
+  }
+
+  .live-auction__mobile-view {
+    display: flex !important;
+  }
+}

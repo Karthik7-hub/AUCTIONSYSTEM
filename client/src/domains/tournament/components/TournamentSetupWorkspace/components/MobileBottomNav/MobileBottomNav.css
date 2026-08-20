@@ -1,0 +1,58 @@
+/* ============================================
+   MOBILE BOTTOM NAVIGATION BAR
+   ============================================ */
+
+.setup-mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  z-index: 40;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+}
+
+@media (max-width: 767px) {
+  .setup-mobile-bottom-nav {
+    display: grid;
+  }
+}
+
+.setup-mobile-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: var(--weight-semibold);
+  gap: 3px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.setup-mobile-nav-btn svg {
+  width: 18px;
+  height: 18px;
+  transition: transform var(--transition-fast);
+}
+
+.setup-mobile-nav-btn.active {
+  color: var(--accent);
+}
+
+.setup-mobile-nav-btn.active svg {
+  transform: translateY(-2px);
+}

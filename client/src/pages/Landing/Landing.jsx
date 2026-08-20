@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { Trophy, ArrowRight, Calendar, Users, Shield, Zap, Archive, History } from 'lucide-react';
 import { getAuctions } from '@domains/auction';
 import Loader from '@shared/components/Loader';
+import './LandingHero.css';
+import './TournamentCard.css';
 import './Landing.css';
 
-export default function Landing() {
+export default function LandingPage() {
     const navigate = useNavigate();
     const [auctions, setAuctions] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(true);
 
     // UI State for Tabs
     const [activeTab, setActiveTab] = useState('active'); // 'active' or 'completed'
@@ -21,11 +23,11 @@ export default function Landing() {
                 if (!hasActive) {
                     setActiveTab('completed');
                 }
-                setLoading(false);
+                setIsLoading(false);
             })
             .catch(err => {
                 console.error(err);
-                setLoading(false);
+                setIsLoading(false);
             });
     }, []);
 
@@ -80,7 +82,7 @@ export default function Landing() {
                 </div>
 
                 {/* Auction Grid */}
-                {loading ? (
+                {isLoading ? (
                     <Loader message="Loading Tournaments..." />
                 ) : (
                     <div className="grid grid-cols-1 grid-cols-md-2 grid-cols-lg-3 gap-6">

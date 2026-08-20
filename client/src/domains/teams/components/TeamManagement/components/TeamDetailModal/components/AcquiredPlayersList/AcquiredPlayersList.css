@@ -1,0 +1,93 @@
+/* ============================================
+   ACQUIRED PLAYERS LIST & SQUAD ROSTER
+   ============================================ */
+
+.team-edit-modal__squad-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  flex: 1;
+  min-height: 0;
+}
+
+.team-edit-modal__squad-header {
+  font-size: var(--text-micro);
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.team-edit-modal__squad-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: var(--sp-1);
+}
+
+.team-edit-modal__player-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--sp-2-5) var(--sp-3);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.team-edit-modal__player-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.team-edit-modal__player-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-bold);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.team-edit-modal__player-name {
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.team-edit-modal__player-role {
+  font-size: var(--text-caption);
+  color: var(--text-muted);
+}
+
+.team-edit-modal__player-price {
+  font-size: var(--text-secondary);
+  font-weight: var(--weight-bold);
+  color: var(--success);
+  font-family: var(--font-mono);
+}
+
+.team-edit-modal__empty-squad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-8) var(--sp-4);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  background-color: var(--bg-elevated);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-xl);
+}

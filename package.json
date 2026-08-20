@@ -5,6 +5,7 @@
   "main": "start.js",
   "scripts": {
     "start": "node start.js",
+    "dev": "node start.js",
     "server": "cd server && npm run dev",
     "client": "cd client && npm run dev"
   },

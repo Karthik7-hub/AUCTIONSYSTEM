@@ -35,9 +35,7 @@ export default function TeamManagement({
                 isCompleted={isCompleted}
                 newTeam={newTeam}
                 setNewTeam={setNewTeam}
-                onCreateTeam={onCreateTeam || handleCreateTeam || addTeam}
-                addTeam={addTeam}
-                handleCreateTeam={handleCreateTeam}
+                handleCreateTeam={handleCreateTeam || onCreateTeam || addTeam}
                 isAddingTeam={isAddingTeam}
                 onOpenImport={onOpenImport}
                 theme={theme}

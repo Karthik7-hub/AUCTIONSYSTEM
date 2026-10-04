@@ -90,9 +90,23 @@ export function useAuctioneerSocketActions({
     const placeBid = useCallback((teamId, nextBid) => {
         if (isPending) return;
         setIsPending(true);
-        socket?.emit(SOCKET_EVENTS.PLACE_BID, { auctionId, teamId, amount: nextBid, token: getToken() });
-        setTimeout(() => setIsPending(false), 250);
-    }, [isPending, socket, auctionId, getToken]);
+
+        const timeout = setTimeout(() => {
+            setIsPending(false);
+        }, 5000);
+
+        socket?.emit(
+            SOCKET_EVENTS.PLACE_BID,
+            { auctionId, teamId, amount: nextBid, token: getToken() },
+            (response) => {
+                clearTimeout(timeout);
+                setIsPending(false);
+                if (response && !response.success && response.error) {
+                    showAlert?.("Bid Rejected", response.error, "error");
+                }
+            }
+        );
+    }, [isPending, socket, auctionId, getToken, showAlert]);
 
     return {
         isPending,

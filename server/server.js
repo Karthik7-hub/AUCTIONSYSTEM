@@ -19,10 +19,21 @@ const playerRoutes = require('./routes/playerRoutes');
 const app = express();
 const server = http.createServer(app);
 
+// Enable trust proxy for reverse-proxy environments (Render, Cloudflare, etc.)
+app.set('trust proxy', 1);
+
 // --- MIDDLEWARE ---
 app.use(helmet()); // Secure HTTP headers
 app.use(compression()); // Compress all responses
 app.use(morgan('tiny')); // Log requests to console
+
+// Prevent caching on dynamic API routes so clients always receive live state
+app.use('/api', (req, res, next) => {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    next();
+});
 
 const rawOrigins = process.env.CLIENT_URL || '*';
 const allowedOrigins = rawOrigins.split(',').map(origin => origin.trim().replace(/\/$/, ''));
@@ -60,6 +71,38 @@ const io = new Server(server, {
     transports: ['websocket', 'polling'],
     pingTimeout: 60000,
     pingInterval: 25000
+});
+
+// --- DIAGNOSTIC LOGGING FOR WEBSOCKET / ENGINE.IO HANDSHAKE ---
+io.engine.on("connection_error", (err) => {
+    console.error("🚨 [Engine.IO] Handshake / Connection Error:", {
+        code: err.code,
+        message: err.message,
+        context: err.context,
+        transport: err.req?._query?.transport || err.req?.url,
+        origin: err.req?.headers?.origin,
+        upgrade: err.req?.headers?.upgrade,
+        connection: err.req?.headers?.connection,
+        host: err.req?.headers?.host,
+        xForwardedProto: err.req?.headers?.['x-forwarded-proto'],
+        xForwardedFor: err.req?.headers?.['x-forwarded-for']
+    });
+});
+
+io.engine.on("headers", (headers, req) => {
+    if (req.headers && req.headers.upgrade === 'websocket') {
+        console.log(`📡 [Engine.IO] WebSocket upgrade request received from origin: ${req.headers.origin || 'unknown'}`);
+    }
+});
+
+io.on("connection", (socket) => {
+    console.log(`🔌 [Socket.IO] Connected: ${socket.id} (Transport: ${socket.conn.transport.name})`);
+    socket.conn.on("upgrade", (transport) => {
+        console.log(`🚀 [Socket.IO] Upgraded: ${socket.id} to ${transport.name}`);
+    });
+    socket.on("disconnect", (reason) => {
+        console.log(`❌ [Socket.IO] Disconnected: ${socket.id} (Reason: ${reason})`);
+    });
 });
 
 // Middleware to attach scoped Socket.io emit helper to request object

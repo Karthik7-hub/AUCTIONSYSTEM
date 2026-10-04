@@ -118,11 +118,19 @@ const registerAuctionSockets = (io) => {
             }
         });
 
-        socket.on('place_bid', async ({ auctionId, teamId, amount, token }) => {
-            if (!auctionId || !teamId || typeof amount !== 'number' || !token) return;
+        socket.on('place_bid', async ({ auctionId, teamId, amount, token }, callback) => {
+            const sendAck = (response) => {
+                if (typeof callback === 'function') callback(response);
+            };
+
+            if (!auctionId || !teamId || typeof amount !== 'number' || !token) {
+                sendAck({ success: false, error: 'Missing required bid parameters' });
+                return;
+            }
             const idStr = String(auctionId);
             const authPayload = verifySocketToken(token, idStr);
             if (!authPayload) {
+                sendAck({ success: false, error: 'Unauthorized: Invalid token or auction mismatch' });
                 socket.emit('error', 'Unauthorized: Invalid token or auction mismatch');
                 return;
             }
@@ -139,7 +147,9 @@ const registerAuctionSockets = (io) => {
                     bidHistory: state.bidHistory,
                     timestamp: Date.now()
                 });
+                sendAck({ success: true, currentBid: state.currentBid });
             } catch (err) {
+                sendAck({ success: false, error: err.message });
                 socket.emit('error', err.message);
             }
         });

@@ -11,7 +11,7 @@ const verifyAdmin = async (req, res) => {
         if (!auctionId || !password) {
             return res.status(400).json({ success: false, error: 'Auction ID and password are required' });
         }
-        
+
         let auction = null;
         const isObjectId = /^[a-fA-F0-9]{24}$/.test(auctionId);
         if (isObjectId) {
@@ -41,7 +41,13 @@ const verifyAdmin = async (req, res) => {
             role: 'host',
             auctionId: auction._id.toString()
         });
-        res.json({ success: true, accessToken, refreshToken });
+        res.json({
+            success: true,
+            auctionId: auction._id.toString(),
+            slug: auction.slug,
+            accessToken,
+            refreshToken
+        });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -88,10 +94,46 @@ const verifySuperToken = (req, res) => {
     res.json({ valid: true, role: req.tokenPayload.role });
 };
 
+// Impersonate host for tournament (Super Admin only)
+const superAdminImpersonateHost = async (req, res) => {
+    try {
+        const { auctionId } = req.params;
+        let auction = null;
+        const isObjectId = /^[a-fA-F0-9]{24}$/.test(auctionId);
+        if (isObjectId) {
+            auction = await Auction.findById(auctionId).select('_id slug isArchived').lean();
+        } else {
+            auction = await Auction.findOne({ slug: auctionId }).select('_id slug isArchived').lean();
+        }
+
+        if (!auction) {
+            return res.status(404).json({ success: false, error: 'Auction not found' });
+        }
+
+        const actualId = auction._id.toString();
+        const { accessToken, refreshToken } = signTokens({
+            role: 'host',
+            auctionId: actualId
+        });
+
+        res.json({
+            success: true,
+            auctionId: actualId,
+            slug: auction.slug,
+            accessToken,
+            refreshToken
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
 module.exports = {
     verifyAdmin,
     superAdminLogin,
+    superAdminImpersonateHost,
     refreshToken,
     verifyToken,
     verifySuperToken
 };
+

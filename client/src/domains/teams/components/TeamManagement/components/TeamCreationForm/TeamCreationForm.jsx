@@ -11,14 +11,12 @@ export default function TeamCreationForm({
     isCompleted,
     newTeam,
     setNewTeam,
-    onCreateTeam,
-    addTeam,
     handleCreateTeam,
     isAddingTeam,
     onOpenImport,
     theme
 }) {
-    const handleSubmit = onCreateTeam || handleCreateTeam || addTeam;
+    const handleSubmit = handleCreateTeam;
     const [isCollapsed, setIsCollapsed] = useState(false);
 
     if (isCollapsed) {

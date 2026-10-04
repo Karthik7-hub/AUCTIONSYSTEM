@@ -1,33 +1,47 @@
 import axios from 'axios';
 import { API_URL } from '@config/api';
-import { localStore, STORAGE_KEYS, getAccessTokenKey, getRefreshTokenKey } from '@services/storage';
+import {
+    getActiveHostToken,
+    getActiveHostRefreshToken,
+    getSuperAdminAccessToken,
+    getSuperAdminRefreshToken,
+    getActiveAuctionId,
+    setTokens,
+    setSuperAdminTokens,
+    clearTokens,
+    clearSuperAdminTokens
+} from '@domains/authentication/api/authService';
 
 export const apiClient = axios.create({
     baseURL: API_URL
 });
 
 // --- REQUEST INTERCEPTOR ---
-// Automatically attach Authorization header using the token stored for the current context.
+// Automatically attach Authorization header using the token resolved for current session
 apiClient.interceptors.request.use((config) => {
+    // Preserve any explicit Authorization header already supplied
+    if (config.headers?.Authorization) {
+        return config;
+    }
+
+    const isSuperAdminContext =
+        (typeof window !== 'undefined' && window.location?.pathname.startsWith('/super-admin')) ||
+        config.url?.startsWith('/api/super-admin') ||
+        config.url === '/api/verify-super-token' ||
+        config.url === '/api/create-auction' ||
+        config.url === '/api/auctions/archived';
+
     let token = null;
 
-    const isSuperAdminContext = window.location.pathname.startsWith('/super-admin') ||
-                                config.url?.includes('/super-admin') ||
-                                config.url?.includes('archive') ||
-                                config.url?.includes('restore');
-
     if (isSuperAdminContext) {
-        token = localStore.getString(STORAGE_KEYS.SUPER_ADMIN_ACCESS_TOKEN);
-    }
-
-    // 1. If auction context is active, prefer host access token for that auction
-    if (!token && window.__auctionId) {
-        token = localStore.getString(getAccessTokenKey(window.__auctionId));
-    }
-
-    // 2. If no host token for current auction, check for super admin token
-    if (!token) {
-        token = localStore.getString(STORAGE_KEYS.SUPER_ADMIN_ACCESS_TOKEN);
+        token = getSuperAdminAccessToken();
+    } else {
+        // 1. Prefer host access token for active auction
+        token = getActiveHostToken();
+        // 2. Fall back to super admin token if no host token
+        if (!token) {
+            token = getSuperAdminAccessToken();
+        }
     }
 
     if (token) {
@@ -37,9 +51,9 @@ apiClient.interceptors.request.use((config) => {
 });
 
 // --- RESPONSE INTERCEPTOR ---
-// On 401, try to refresh the access token once, then retry the original request.
+// On 401, refresh token once using active credentials, then retry failed request
 let isRefreshing = false;
-let refreshQueue = []; // queue of failed requests waiting for the new token
+let refreshQueue = [];
 
 const processQueue = (error, token = null) => {
     refreshQueue.forEach(({ resolve, reject }) => {
@@ -57,15 +71,15 @@ apiClient.interceptors.response.use(
             return Promise.reject(error);
         }
 
-        // Determine context (super admin or host)
-        const isSuperAdmin = window.location.pathname.startsWith('/super-admin') ||
-                             original.url?.includes('/api/super-admin') ||
-                             original.url?.includes('/api/verify-super-token') ||
-                             original.url?.includes('archive') ||
-                             original.url?.includes('restore');
+        const isSuperAdmin =
+            (typeof window !== 'undefined' && window.location?.pathname.startsWith('/super-admin')) ||
+            original.url?.startsWith('/api/super-admin') ||
+            original.url === '/api/verify-super-token';
+
+        const activeAuctionId = getActiveAuctionId();
         const refreshToken = isSuperAdmin
-            ? localStore.getString(STORAGE_KEYS.SUPER_ADMIN_REFRESH_TOKEN)
-            : (window.__auctionId ? localStore.getString(getRefreshTokenKey(window.__auctionId)) : localStore.getString(STORAGE_KEYS.SUPER_ADMIN_REFRESH_TOKEN));
+            ? getSuperAdminRefreshToken()
+            : (getActiveHostRefreshToken() || getSuperAdminRefreshToken());
 
         if (!refreshToken) return Promise.reject(error);
 
@@ -85,13 +99,10 @@ apiClient.interceptors.response.use(
             const res = await axios.post(`${API_URL}/api/refresh-token`, { refreshToken });
             const { accessToken, refreshToken: newRefreshToken } = res.data;
 
-            // Store new tokens using storage service
             if (isSuperAdmin) {
-                localStore.set(STORAGE_KEYS.SUPER_ADMIN_ACCESS_TOKEN, accessToken);
-                localStore.set(STORAGE_KEYS.SUPER_ADMIN_REFRESH_TOKEN, newRefreshToken);
-            } else if (window.__auctionId) {
-                localStore.set(getAccessTokenKey(window.__auctionId), accessToken);
-                localStore.set(getRefreshTokenKey(window.__auctionId), newRefreshToken);
+                setSuperAdminTokens(accessToken, newRefreshToken);
+            } else if (activeAuctionId) {
+                setTokens(activeAuctionId, accessToken, newRefreshToken);
             }
 
             processQueue(null, accessToken);
@@ -99,13 +110,10 @@ apiClient.interceptors.response.use(
             return apiClient(original);
         } catch (refreshError) {
             processQueue(refreshError, null);
-            // Refresh failed — clear tokens
             if (isSuperAdmin) {
-                localStore.remove(STORAGE_KEYS.SUPER_ADMIN_ACCESS_TOKEN);
-                localStore.remove(STORAGE_KEYS.SUPER_ADMIN_REFRESH_TOKEN);
-            } else if (window.__auctionId) {
-                localStore.remove(getAccessTokenKey(window.__auctionId));
-                localStore.remove(getRefreshTokenKey(window.__auctionId));
+                clearSuperAdminTokens();
+            } else if (activeAuctionId) {
+                clearTokens(activeAuctionId);
             }
             return Promise.reject(refreshError);
         } finally {

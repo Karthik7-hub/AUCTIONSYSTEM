@@ -13,6 +13,7 @@ export default function TournamentOverview({
     data,
     config,
     navigate,
+    onEnterLiveAuction,
     totalBudget,
     totalSpent,
     remainingPurse,
@@ -45,8 +46,7 @@ export default function TournamentOverview({
                 <div className="dashboard__col-left">
                     <QuickActions
                         isCompleted={isCompleted}
-                        navigate={navigate}
-                        config={config}
+                        onEnterLiveAuction={onEnterLiveAuction}
                         copyInviteLink={copyInviteLink}
                         copied={isCopied !== undefined ? isCopied : copied}
                         setActiveTab={setActiveTab}

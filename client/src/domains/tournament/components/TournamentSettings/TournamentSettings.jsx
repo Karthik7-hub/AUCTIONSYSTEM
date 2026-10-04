@@ -122,14 +122,21 @@ export default function TournamentSettings({
             ].join(',');
         });
 
-        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
-        const encodedUri = encodeURI(csvContent);
+        const csvContent = [headers.join(','), ...rows].join('\n');
+        downloadCSVFile(`auction_players_${(auctionName || 'tournament').replace(/\s+/g, '_')}_${Date.now()}.csv`, csvContent);
+    };
+
+    // Helper: Clean Blob-based CSV File Downloader
+    const downloadCSVFile = (fileName, content) => {
+        const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.setAttribute('href', encodedUri);
-        link.setAttribute('download', `auction_players_${(auctionName || 'tournament').replace(/\s+/g, '_')}_${Date.now()}.csv`);
+        link.href = url;
+        link.setAttribute('download', fileName);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        URL.revokeObjectURL(url);
     };
 
     // Export Teams to CSV
@@ -151,14 +158,8 @@ export default function TournamentSettings({
             `"${(t.logoText || '').replace(/"/g, '""')}"`
         ].join(','));
 
-        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement('a');
-        link.setAttribute('href', encodedUri);
-        link.setAttribute('download', `auction_teams_${(auctionName || 'tournament').replace(/\s+/g, '_')}_${Date.now()}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const csvContent = [headers.join(','), ...rows].join('\n');
+        downloadCSVFile(`auction_teams_${(auctionName || 'tournament').replace(/\s+/g, '_')}_${Date.now()}.csv`, csvContent);
     };
 
     // Download Sample Players CSV Template
@@ -170,14 +171,8 @@ export default function TournamentSettings({
             ['Hardik Pandya', localRoles[2] || 'All Rounder', localCategories[1] || 'Set 1', '150']
         ];
 
-        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...sampleRows.map(r => r.join(','))].join('\n');
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement('a');
-        link.setAttribute('href', encodedUri);
-        link.setAttribute('download', `sample_players_template.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const csvContent = [headers.join(','), ...sampleRows.map(r => r.join(','))].join('\n');
+        downloadCSVFile('sample_players_template.csv', csvContent);
     };
 
     // Download Sample Teams CSV Template
@@ -189,14 +184,8 @@ export default function TournamentSettings({
             ['Team Saptagiri', '10000', '#22C55E', 'TS']
         ];
 
-        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...sampleRows.map(r => r.join(','))].join('\n');
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement('a');
-        link.setAttribute('href', encodedUri);
-        link.setAttribute('download', `sample_teams_template.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const csvContent = [headers.join(','), ...sampleRows.map(r => r.join(','))].join('\n');
+        downloadCSVFile('sample_teams_template.csv', csvContent);
     };
 
     return (

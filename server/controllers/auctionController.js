@@ -164,7 +164,10 @@ const initAuction = async (req, res) => {
                 status: state.status,
                 bidHistory: state.bidHistory
             },
-            config: auction
+            config: {
+                ...auction,
+                auctionId: actualId
+            }
         });
     } catch (err) {
         res.status(500).json({ error: err.message });

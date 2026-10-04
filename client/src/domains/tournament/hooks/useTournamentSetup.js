@@ -5,6 +5,7 @@ import { bulkImportPlayers } from '@domains/players';
 import { parseAndValidateCSV } from '@domains/auction';
 import { clearTokens } from '@domains/authentication';
 import { localStore, STORAGE_KEYS } from '@services/storage';
+import { copyToClipboard } from '@shared/utils/clipboard';
 import { useTournamentMetrics } from './useTournamentMetrics';
 
 /**
@@ -56,47 +57,26 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
     const metrics = useTournamentMetrics({ data, config });
 
     // Clipboard Invite Link
-    const copyInviteLink = () => {
+    const copyInviteLink = async () => {
         const slugOrId = config?.slug || auctionId;
         const link = `${window.location.origin}/auction/${slugOrId}`;
-        const setCopySuccess = () => {
+        const success = await copyToClipboard(link);
+        if (success) {
             setIsCopied(true);
             setTimeout(() => setIsCopied(false), 2000);
-        };
-
-        if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(link)
-                .then(setCopySuccess)
-                .catch(() => fallbackCopy(link, setCopySuccess));
         } else {
-            fallbackCopy(link, setCopySuccess);
-        }
-    };
-
-    const fallbackCopy = (text, callback) => {
-        const textArea = document.createElement('textarea');
-        textArea.value = text;
-        textArea.style.position = 'fixed';
-        textArea.style.left = '-999999px';
-        textArea.style.top = '-999999px';
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        try {
-            document.execCommand('copy');
-            callback();
-        } catch (err) {
             showAlert('Action Required', 'Please manually copy the link from the URL bar.', 'info');
         }
-        document.body.removeChild(textArea);
     };
+
+    const canonicalAuctionId = config?._id || auctionId;
 
     // Team Operations
     const handleCreateTeam = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
         if (!newTeam.name.trim()) return;
         try {
-            await createTeam({ ...newTeam, auctionId: config?._id || auctionId });
+            await createTeam({ ...newTeam, auctionId: canonicalAuctionId });
             setNewTeam({ name: '', budget: 1000, color: '#3B82F6', logoText: '' });
             setIsAddingTeam(false);
             if (onRefresh) onRefresh();
@@ -110,6 +90,7 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
         if (!editTeamData.name.trim() || !selectedTeam) return;
         try {
             await updateTeam(selectedTeam._id, editTeamData);
+            setSelectedTeam(prev => prev ? { ...prev, ...editTeamData } : null);
             setIsEditingSelectedTeam(false);
             if (onRefresh) onRefresh();
         } catch (err) {
@@ -173,16 +154,16 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
         try {
             let result;
             if (csvModal.type === 'players') {
-                result = await bulkImportPlayers(auctionId, csvModal.parsedRows);
+                result = await bulkImportPlayers(canonicalAuctionId, csvModal.parsedRows);
             } else {
-                result = await bulkImportTeams(auctionId, csvModal.parsedRows);
+                result = await bulkImportTeams(canonicalAuctionId, csvModal.parsedRows);
             }
             setCsvModal(prev => ({
                 ...prev,
                 isUploading: false,
                 importSummary: result.data || { count: csvModal.parsedRows.length }
             }));
-            onRefresh();
+            if (onRefresh) onRefresh();
         } catch (err) {
             setCsvModal(prev => ({ ...prev, isUploading: false }));
             showAlert('Import Error', err.response?.data?.message || 'Failed to import CSV data.', 'danger');
@@ -194,9 +175,12 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
     };
 
     const handleLocalLogout = () => {
-        clearTokens(auctionId);
-        if (onLogout) onLogout();
-        navigate('/');
+        if (onLogout) {
+            onLogout();
+        } else {
+            clearTokens(canonicalAuctionId);
+            navigate('/');
+        }
     };
 
     return {

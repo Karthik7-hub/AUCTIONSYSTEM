@@ -62,14 +62,20 @@ export default function PlayerManagement({
                 setIsSaving(false);
                 return;
             }
+            const targetAuctionId = config?._id || config?.id;
+            if (!targetAuctionId) {
+                showAlert?.("Error", "Auction context is not loaded yet.", "error");
+                setIsSaving(false);
+                return;
+            }
             try {
-                await createPlayer({ ...newPlayer, auctionId: config._id });
+                await createPlayer({ ...newPlayer, auctionId: targetAuctionId });
                 setNewPlayer({ ...newPlayer, name: '', basePrice: 20 });
                 setIsAddPlayerOpen(false);
                 if (onRefresh) onRefresh();
             } catch (error) {
                 console.error("Error adding player:", error);
-                showAlert("Error", error.response?.data?.error || "Failed to add player.", "error");
+                showAlert?.("Error", error.response?.data?.error || "Failed to add player.", "error");
             } finally {
                 setIsSaving(false);
             }

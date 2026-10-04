@@ -8,8 +8,9 @@ import { API_URL } from '@config/api';
  * @returns {Socket}
  */
 export const createSocketClient = (url = API_URL, customOptions = {}) => {
-    return io(url, {
-        transports: ['websocket', 'polling'],
+    const socket = io(url, {
+        transports: ['websocket'],
+        withCredentials: true,
         reconnection: true,
         reconnectionAttempts: Infinity,
         reconnectionDelay: 1000,
@@ -17,6 +18,17 @@ export const createSocketClient = (url = API_URL, customOptions = {}) => {
         timeout: 45000,
         ...customOptions
     });
+
+    socket.on('connect_error', (err) => {
+        console.error('🚨 [Socket.IO] Direct WebSocket connection error:', {
+            message: err.message,
+            description: err.description,
+            context: err.context,
+            targetUrl: url
+        });
+    });
+
+    return socket;
 };
 
 export default createSocketClient;

@@ -29,11 +29,11 @@ export const deleteAuction = (id) => {
 };
 
 export const getAuctionInit = (auctionId) => {
-    return apiClient.get(`/api/init/${auctionId}?t=${Date.now()}`);
+    return apiClient.get(`/api/init/${auctionId}`);
 };
 
 export const getAuctionResults = (auctionId) => {
-    return apiClient.get(`/api/auctions/${auctionId}/results?t=${Date.now()}`);
+    return apiClient.get(`/api/auctions/${auctionId}/results`);
 };
 
 export const getTeamSummary = (auctionId) => {

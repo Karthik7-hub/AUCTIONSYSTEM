@@ -6,7 +6,7 @@ import './QuickActions.css';
 /**
  * QuickActions - Quick launch actions card for auction console & tournament setup shortcuts
  */
-export default function QuickActions({ isCompleted, navigate, config, copyInviteLink, copied, setActiveTab }) {
+export default function QuickActions({ isCompleted, onEnterLiveAuction, copyInviteLink, copied, setActiveTab }) {
     return (
         <div className="dashboard__card dashboard__quick-actions">
             <div className="dashboard__quick-header">
@@ -24,7 +24,7 @@ export default function QuickActions({ isCompleted, navigate, config, copyInvite
 
             <div className="dashboard__quick-group">
                 <Button
-                    onClick={() => navigate(`/auction/${config.auctionId}/live`)}
+                    onClick={onEnterLiveAuction}
                     variant="primary"
                     className="w-full flex justify-center py-3.5 font-bold shadow-lg dashboard__launch-btn"
                 >

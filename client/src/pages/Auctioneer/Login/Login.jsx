@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Lock, Zap } from 'lucide-react';
-import { verifyHostPassword, setTokens } from '@domains/authentication';
+import { verifyHostPassword, setTokens, setActiveAuctionId, setSlugMapping } from '@domains/authentication';
 import Button from '@shared/components/Button';
 import Input from '@shared/components/Input';
 import './Login.css';
@@ -24,13 +24,12 @@ export default function AuctioneerLoginPage({ auctionId, isAuthenticated, setIsA
         try {
             const res = await verifyHostPassword(auctionId, password);
             if (res.data.success) {
-                // Store JWT tokens under both slug and MongoDB ObjectId
-                setTokens(auctionId, res.data.accessToken, res.data.refreshToken);
-                if (config?._id && config._id !== auctionId) {
-                    setTokens(config._id, res.data.accessToken, res.data.refreshToken);
+                const canonicalId = res.data.auctionId || config?._id || auctionId;
+                if (res.data.slug) {
+                    setSlugMapping(res.data.slug, canonicalId);
                 }
-                // Set global context for http interceptor
-                window.__auctionId = auctionId;
+                setTokens(canonicalId, res.data.accessToken, res.data.refreshToken);
+                setActiveAuctionId(canonicalId);
                 setIsAuthenticated(true);
                 navigate(`/auction/${config?.slug || auctionId}/setup`);
             }

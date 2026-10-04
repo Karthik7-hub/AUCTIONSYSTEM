@@ -42,22 +42,21 @@ function MobileNavButton({ active, onClick, icon: Icon, label, isLive }) {
 export default function ViewerWorkspace({ data, liveState, auctionId, config }) {
     const [searchParams, setSearchParams] = useSearchParams();
     const activeTab = searchParams.get('tab') || 'live';
+    const mainRef = useRef(null);
     const scrollPositions = useRef({ live: 0, teams: 0, players: 0, sold: 0 });
 
     const handleTabChange = (newTab) => {
-        const mainEl = document.querySelector('.viewer__main');
-        if (mainEl) {
-            scrollPositions.current[activeTab] = mainEl.scrollTop;
+        if (mainRef.current) {
+            scrollPositions.current[activeTab] = mainRef.current.scrollTop;
         }
         setSearchParams({ tab: newTab }, { replace: true });
     };
 
     // Restore scroll position for active tab when switching
     useEffect(() => {
-        const mainEl = document.querySelector('.viewer__main');
         const targetPos = scrollPositions.current[activeTab] || 0;
-        if (mainEl) {
-            mainEl.scrollTop = targetPos;
+        if (mainRef.current) {
+            mainRef.current.scrollTop = targetPos;
         }
         window.scrollTo({ top: targetPos, left: 0, behavior: 'instant' });
     }, [activeTab]);
@@ -115,7 +114,7 @@ export default function ViewerWorkspace({ data, liveState, auctionId, config }) 
             </header>
 
             {/* MAIN CONTENT AREA — Persistent Tab Panels for Independent Scroll Retention */}
-            <main className={`viewer__main ${activeTab === 'live' && !isCompleted ? 'viewer__main--live-active' : ''}`}>
+            <main ref={mainRef} className={`viewer__main ${activeTab === 'live' && !isCompleted ? 'viewer__main--live-active' : ''}`}>
                 <div className="viewer__container">
                     <div style={{ display: activeTab === 'live' ? 'block' : 'none' }}>
                         {isCompleted ? (

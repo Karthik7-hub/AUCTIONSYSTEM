@@ -117,6 +117,7 @@ export default function TournamentSetupWorkspace({ data, auctionId, onRefresh, c
                         data={data}
                         config={config}
                         navigate={navigate}
+                        onEnterLiveAuction={handleEnterLiveAuction}
                         totalBudget={totalBudget}
                         totalSpent={totalSpent}
                         remainingPurse={remainingPurse}

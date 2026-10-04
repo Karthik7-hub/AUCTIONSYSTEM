@@ -8,7 +8,7 @@ import {
 } from '../api/auctionService';
 import {
     clearSuperAdminTokens,
-    verifyHostPassword,
+    impersonateHostAsSuperAdmin,
     setTokens
 } from '@domains/authentication';
 
@@ -160,12 +160,12 @@ export function useSuperAdminTournamentActions({
 
     const handleNavigateAuction = async (auction, target = 'setup') => {
         try {
-            const res = await verifyHostPassword(auction._id, 'super-admin-bypass');
+            const res = await impersonateHostAsSuperAdmin(auction._id);
             if (res.data?.accessToken) {
-                setTokens(auction._id, res.data.accessToken, res.data.refreshToken);
+                setTokens(res.data.auctionId || auction._id, res.data.accessToken, res.data.refreshToken);
             }
         } catch (err) {
-            // Bypass or navigate directly
+            console.error('Super Admin impersonation failed:', err);
         }
         navigate(`/auction/${auction.slug || auction._id}/${target}`);
     };

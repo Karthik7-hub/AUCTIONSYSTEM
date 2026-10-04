@@ -11,5 +11,6 @@ router.post('/api/super-admin/login', loginRateLimiter, authController.superAdmi
 router.post('/api/refresh-token', authController.refreshToken);
 router.get('/api/verify-token', verifyHostToken, authController.verifyToken);
 router.get('/api/verify-super-token', verifySuperAdminToken, authController.verifySuperToken);
+router.post('/api/super-admin/impersonate/:auctionId', verifySuperAdminToken, authController.superAdminImpersonateHost);
 
 module.exports = router;

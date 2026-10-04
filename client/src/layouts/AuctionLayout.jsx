@@ -12,11 +12,12 @@ import {
     verifyStoredSuperAdminToken,
     getAccessToken,
     getSuperAdminAccessToken,
-    clearTokens
+    clearTokens,
+    setActiveAuctionId,
+    setSlugMapping
 } from '@domains/authentication';
 
 import { createSocketClient, SOCKET_EVENTS } from '@services/socket';
-import { localStore, getAccessTokenKey, getRefreshTokenKey } from '@services/storage';
 import Loader from '@shared/components/Loader';
 
 // Auth guard: redirects to login sub-route if not authenticated
@@ -42,17 +43,6 @@ export default function AuctionLayout() {
     const [isNotFound, setIsNotFound] = useState(false);
     const [actualId, setActualId] = useState(null);
     const lastSeenVersion = useRef(0);
-
-    // Auto-canonicalize URL in browser address bar without triggering React Router re-fetch loops
-    useEffect(() => {
-        if (config?.slug && auctionId !== config.slug) {
-            const currentPath = window.location.pathname;
-            if (currentPath.includes(`/auction/${auctionId}`)) {
-                const newPath = currentPath.replace(`/auction/${auctionId}`, `/auction/${config.slug}`);
-                window.history.replaceState(null, '', newPath);
-            }
-        }
-    }, [config?.slug, auctionId]);
 
     // Memoize the array conversions so children get stable array references and only re-render when needed
     const teams = useMemo(() => Object.values(teamsById), [teamsById]);
@@ -95,37 +85,35 @@ export default function AuctionLayout() {
                     const resolvedId = res.data.config._id;
                     setActualId(resolvedId);
 
-                    // Set global context for http interceptor
-                    window.__auctionId = resolvedId;
-
-                    // If the user navigated by slug, tokens are stored under the slug key.
-                    // Migrate them to the ObjectId key so verifyStoredToken can find them.
-                    if (auctionId !== resolvedId) {
-                        const slugAccessToken = localStore.getString(getAccessTokenKey(auctionId));
-                        const slugRefreshToken = localStore.getString(getRefreshTokenKey(auctionId));
-                        if (slugAccessToken) {
-                            localStore.set(getAccessTokenKey(resolvedId), slugAccessToken);
-                            localStore.set(getRefreshTokenKey(resolvedId), slugRefreshToken);
-                        }
+                    setActiveAuctionId(resolvedId);
+                    if (res.data.config.slug) {
+                        setSlugMapping(res.data.config.slug, resolvedId);
                     }
 
-                    // Verify JWT token with server (Host token or Super Admin token)
+                    // Verify session with server (Host token or Super Admin token)
+                    let authenticated = false;
                     try {
                         await verifyStoredToken(resolvedId);
-                        setIsAuthenticated(true);
-                    } catch {
-                        try {
-                            await verifyStoredSuperAdminToken();
-                            setIsAuthenticated(true);
-                        } catch {
-                            clearTokens(resolvedId);
-                            setIsAuthenticated(false);
+                        authenticated = true;
+                    } catch (hostErr) {
+                        // If no valid host token, check if user has an active super admin session
+                        if (hostErr.response?.status === 401 || hostErr.message === 'No token') {
+                            try {
+                                await verifyStoredSuperAdminToken();
+                                authenticated = true;
+                            } catch {
+                                clearTokens(resolvedId);
+                                authenticated = false;
+                            }
+                        } else {
+                            console.error('Session verification network/server failure:', hostErr);
                         }
                     }
+                    setIsAuthenticated(authenticated);
                 }
                 setIsNotFound(false);
             } catch (err) {
-                console.error('Auction not found:', err);
+                console.warn(`Auction "${auctionId}" not found or archived:`, err.response?.data?.error || err.message);
                 setIsNotFound(true);
             } finally {
                 setIsLoading(false);
@@ -262,9 +250,7 @@ export default function AuctionLayout() {
 
     const handleLogout = () => {
         if (actualId) clearTokens(actualId);
-        if (auctionId) clearTokens(auctionId);
-        if (config?.slug) clearTokens(config.slug);
-        window.__auctionId = null;
+        setActiveAuctionId(null);
         setIsAuthenticated(false);
         navigate(`/auction/${displaySlug}/login`);
     };

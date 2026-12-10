@@ -126,6 +126,9 @@ const bulkCreatePlayers = async (req, res) => {
         if (!isAuthorizedForAuction(req.tokenPayload, auctionId)) {
             return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
         }
+        if (auctionObj.status === 'completed' || auctionObj.isActive === false) {
+            return res.status(400).json({ error: "Cannot import players into a completed tournament" });
+        }
 
         const lastPlayer = await Player.findOne({ auctionId }).sort({ order: -1 }).select('order').lean();
         const baseOrder = lastPlayer && typeof lastPlayer.order === 'number' ? lastPlayer.order + 1 : 0;
@@ -142,7 +145,8 @@ const bulkCreatePlayers = async (req, res) => {
         let orderOffset = 0;
 
         players.forEach((item, index) => {
-            const rowNumber = index + 1;
+            const parsedRowNum = Number(item?.rowNumber);
+            const rowNumber = Number.isInteger(parsedRowNum) && parsedRowNum > 0 ? parsedRowNum : index + 1;
             const name = item.name ? String(item.name).trim() : '';
             const role = item.role ? String(item.role).trim() : '';
             const category = item.category ? String(item.category).trim() : '';

@@ -14,10 +14,12 @@ import './OutcomeView.css';
 export default function OutcomeView({ currentPlayer, leadingTeam, isSold, formattedPrice }) {
     const [animationStage, setAnimationStage] = useState(1);
 
-    const teamNameFormatted = leadingTeam?.name ? leadingTeam.name.toUpperCase() : 'NO TEAM';
+    const teamNameFormatted = isSold && leadingTeam?.name ? leadingTeam.name.toUpperCase() : '';
+    const basePriceVal = currentPlayer?.basePrice ?? 0;
 
-    // Extract numeric bid value (e.g. ₹230L -> 230)
-    const rawPriceStr = formattedPrice ? String(formattedPrice).replace(/[^0-9.]/g, '') : String(currentPlayer?.basePrice || 20);
+    // Extract numeric bid value (e.g. ₹230L -> 230), preserving legitimate 0 prices
+    const extractedFormatted = formattedPrice ? String(formattedPrice).replace(/[^0-9.]/g, '') : '';
+    const rawPriceStr = extractedFormatted !== '' ? extractedFormatted : String(basePriceVal);
 
     // Dynamic 5-Phase Hammer Impact Timeline:
     // Hit 1 -> Hit 2 -> Hit 3 (Giant Stamp Slams) -> Hammer Disappears -> Final Glow
@@ -79,11 +81,11 @@ export default function OutcomeView({ currentPlayer, leadingTeam, isSold, format
 
                         <div className="live-auction__outcome-player-bottom">
                             <h1 className="live-auction__outcome-player-name">
-                                {currentPlayer?.name || 'I DURGA RAO'}
+                                {currentPlayer?.name || 'Player'}
                             </h1>
                             <div className="live-auction__outcome-base-price-wrap">
                                 <span className="live-auction__outcome-base-label">BASE PRICE</span>
-                                <span className="live-auction__outcome-base-val">₹{currentPlayer?.basePrice || 200}L</span>
+                                <span className="live-auction__outcome-base-val">₹{basePriceVal}L</span>
                             </div>
                         </div>
                     </div>
@@ -165,11 +167,11 @@ export default function OutcomeView({ currentPlayer, leadingTeam, isSold, format
 
                     {/* Player Name */}
                     <h1 className="mobile-card__player-name">
-                        {currentPlayer?.name || 'I DURGA RAO'}
+                        {currentPlayer?.name || 'Player'}
                     </h1>
 
-                    {/* Team Divider & Optional Captain Portrait */}
-                    {isSold && leadingTeam ? (
+                    {/* Team Captain Portrait Badge (SOLD only) */}
+                    {isSold && leadingTeam && (
                         <div className="mobile-card__team-badge">
                             <PlayerPhoto
                                 photoUrl={leadingTeam.photoUrl || ''}
@@ -179,12 +181,6 @@ export default function OutcomeView({ currentPlayer, leadingTeam, isSold, format
                             />
                             <div className="mobile-card__team-badge-divider" aria-hidden="true" />
                             <span className="mobile-card__team-title">{teamNameFormatted}</span>
-                        </div>
-                    ) : (
-                        <div className="mobile-card__team-divider">
-                            <span className="mobile-card__team-line"></span>
-                            <span className="mobile-card__team-title">{teamNameFormatted}</span>
-                            <span className="mobile-card__team-line"></span>
                         </div>
                     )}
 
@@ -204,7 +200,7 @@ export default function OutcomeView({ currentPlayer, leadingTeam, isSold, format
                     {/* Bottom Base Price */}
                     <div className="mobile-card__bottom-base">
                         <span className="mobile-card__base-label">BASE PRICE</span>
-                        <span className="mobile-card__base-value">₹{currentPlayer?.basePrice || 200}L</span>
+                        <span className="mobile-card__base-value">₹{basePriceVal}L</span>
                     </div>
 
                 </div>

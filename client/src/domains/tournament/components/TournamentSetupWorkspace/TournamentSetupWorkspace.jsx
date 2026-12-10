@@ -188,6 +188,7 @@ export default function TournamentSetupWorkspace({ data, auctionId, onRefresh, c
                         showConfirm={showConfirm}
                         onLogout={onLogout}
                         onOpenImport={openImportModal}
+                        isCompleted={isCompleted}
                     />
                 )}
             </main>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import confetti from 'canvas-confetti';
 import { warmPhotoCache } from '@domains/players';
 import OutcomeView from './components/OutcomeView/OutcomeView';
@@ -45,23 +45,47 @@ export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data }
     const currentPlayer = liveState?.currentPlayerId ? getPlayer(liveState.currentPlayerId) : (liveState?.currentPlayer || null);
     const leadingTeam = liveState?.leadingTeamId ? getTeam(liveState.leadingTeamId) : (liveState?.leadingTeam || null);
 
-    // Persistent outcome state across rounds (with timestamp)
+    // Persistent outcome IDs/metadata across rounds (resolved dynamically from live maps so updates/deletions reflect immediately)
     const [lastOutcome, setLastOutcome] = useState(null);
+
+    const resolvedOutcomePlayer = useMemo(
+        () => (lastOutcome?.playerId ? getPlayer(lastOutcome.playerId) : null),
+        [lastOutcome?.playerId, playerMap, playersList]
+    );
+    const resolvedOutcomeTeam = useMemo(
+        () => (lastOutcome?.isSold && lastOutcome?.teamId ? getTeam(lastOutcome.teamId) : null),
+        [lastOutcome?.isSold, lastOutcome?.teamId, teamMap, teamsList]
+    );
 
     // Track latest outcome whenever a round concludes (SOLD or UNSOLD)
     useEffect(() => {
         if ((liveState?.status === 'SOLD' || liveState?.status === 'UNSOLD') && currentPlayer) {
             const isSold = liveState.status === 'SOLD';
-            const rawBid = liveState.currentBid || currentPlayer.soldPrice || currentPlayer.basePrice || 0;
+            const rawBid = isSold
+                ? (liveState.currentBid ?? currentPlayer.soldPrice ?? currentPlayer.basePrice ?? 0)
+                : (currentPlayer.basePrice ?? 0);
+            const buyerTeamId = isSold ? (leadingTeam?._id || currentPlayer.soldTo || null) : null;
             setLastOutcome({
-                player: currentPlayer,
-                team: leadingTeam || (currentPlayer.soldTo ? getTeam(currentPlayer.soldTo) : null),
-                isSold: isSold,
+                playerId: currentPlayer._id || currentPlayer.id,
+                teamId: buyerTeamId ? String(buyerTeamId) : null,
+                isSold,
                 formattedPrice: `₹${rawBid.toLocaleString('en-IN')}L`,
                 timestamp: Date.now()
             });
         }
     }, [liveState?.status, liveState?.currentPlayerId, currentPlayer, leadingTeam, liveState?.currentBid]);
+
+    // Invalidate stale cached outcome immediately if its player was deleted/reset or winning team was deleted
+    useEffect(() => {
+        if (!lastOutcome) return;
+        if (liveState?.status === 'SOLD' || liveState?.status === 'UNSOLD') return;
+        const playerStillMissing = !resolvedOutcomePlayer;
+        const playerResetToOpen = resolvedOutcomePlayer && !resolvedOutcomePlayer.isSold && !resolvedOutcomePlayer.isUnsold;
+        const soldTeamDeleted = lastOutcome.isSold && (!resolvedOutcomePlayer?.isSold || !resolvedOutcomeTeam);
+        if (playerStillMissing || playerResetToOpen || soldTeamDeleted) {
+            setLastOutcome(null);
+        }
+    }, [lastOutcome, resolvedOutcomePlayer, resolvedOutcomeTeam, liveState?.status]);
 
     // On page reload while IDLE, only show the last player if completed within the last 5 minutes
     useEffect(() => {
@@ -76,22 +100,26 @@ export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data }
 
             if (completedPlayers.length > 0) {
                 const latest = completedPlayers[0];
+                const isSold = !!latest.isSold;
+                const matchedTeam = isSold && latest.soldTo ? getTeam(latest.soldTo) : null;
+                if (isSold && !matchedTeam) return;
+
                 const completedTime = latest.soldAt ? new Date(latest.soldAt).getTime() : Date.now();
                 const elapsed = Date.now() - completedTime;
 
                 if (elapsed < OUTCOME_EXPIRY_MS) {
-                    const rawBid = latest.soldPrice || latest.basePrice || 0;
+                    const rawBid = isSold ? (latest.soldPrice ?? latest.basePrice ?? 0) : (latest.basePrice ?? 0);
                     setLastOutcome({
-                        player: latest,
-                        team: latest.soldTo ? getTeam(latest.soldTo) : null,
-                        isSold: !!latest.isSold,
+                        playerId: latest._id || latest.id,
+                        teamId: matchedTeam ? String(matchedTeam._id || matchedTeam.id) : null,
+                        isSold,
                         formattedPrice: `₹${rawBid.toLocaleString('en-IN')}L`,
                         timestamp: completedTime
                     });
                 }
             }
         }
-    }, [playersList, lastOutcome]);
+    }, [playersList, lastOutcome, teamMap, teamsList]);
 
     // 5-minute auto-expiry timer for last outcome
     useEffect(() => {
@@ -177,27 +205,39 @@ export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data }
     // 3. Direct Sold / Unsold outcome state
     if ((liveState?.status === 'SOLD' || liveState?.status === 'UNSOLD') && currentPlayer) {
         const isSold = liveState.status === 'SOLD';
-        const rawBid = liveState.currentBid || currentPlayer.basePrice || 0;
+        const rawBid = isSold
+            ? (liveState.currentBid ?? currentPlayer.soldPrice ?? currentPlayer.basePrice ?? 0)
+            : (currentPlayer.basePrice ?? 0);
         const formattedPrice = `₹${rawBid.toLocaleString('en-IN')}L`;
 
         return (
             <OutcomeView 
                 currentPlayer={currentPlayer}
-                leadingTeam={leadingTeam}
+                leadingTeam={isSold ? leadingTeam : null}
                 isSold={isSold}
                 formattedPrice={formattedPrice}
             />
         );
     }
 
-    // 4. Idle state between player choices: Keep previous outcome on screen for at most 5 minutes!
-    if (lastOutcome?.player) {
+    // 4. Idle state between player choices: Keep previous outcome on screen for at most 5 minutes
+    const isCachedOutcomeValid = Boolean(
+        lastOutcome &&
+        resolvedOutcomePlayer &&
+        (lastOutcome.isSold
+            ? (resolvedOutcomePlayer.isSold && resolvedOutcomeTeam)
+            : resolvedOutcomePlayer.isUnsold)
+    );
+    if (isCachedOutcomeValid) {
+        const latestBid = lastOutcome.isSold
+            ? (resolvedOutcomePlayer.soldPrice ?? resolvedOutcomePlayer.basePrice ?? 0)
+            : (resolvedOutcomePlayer.basePrice ?? 0);
         return (
             <OutcomeView 
-                currentPlayer={lastOutcome.player}
-                leadingTeam={lastOutcome.team}
+                currentPlayer={resolvedOutcomePlayer}
+                leadingTeam={resolvedOutcomeTeam}
                 isSold={lastOutcome.isSold}
-                formattedPrice={lastOutcome.formattedPrice}
+                formattedPrice={`₹${latestBid.toLocaleString('en-IN')}L`}
             />
         );
     }

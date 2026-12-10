@@ -58,6 +58,7 @@
   justify-content: space-between;
   min-height: 490px;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 /* Strike #3 card impact shudder */
@@ -123,7 +124,7 @@
   position: relative;
   width: 100%;
   min-height: 270px;
-  margin: 0.75rem auto 1.15rem;
+  margin: 0.75rem auto 1.35rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -185,6 +186,8 @@
   z-index: 15;
   pointer-events: none;
   width: max-content;
+  max-width: calc(100% - 1rem);
+  box-sizing: border-box;
 }
 
 .live-auction__rubber-stamp-container.stamp-slammed {
@@ -223,7 +226,7 @@
 .live-auction__rubber-stamp-inner-box {
   border: 2.5px dashed currentColor;
   border-radius: 8px;
-  padding: 8px 36px;
+  padding: 7px clamp(18px, 2.4vw, 34px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -231,12 +234,21 @@
 
 .live-auction__rubber-stamp-title {
   font-family: 'Montserrat', Impact, 'Arial Black', sans-serif;
-  font-size: 3.2rem;
+  font-size: clamp(2.15rem, 2.9vw, 3.1rem);
   font-weight: 950;
-  letter-spacing: 0.18em;
+  letter-spacing: clamp(0.11em, 0.14vw + 0.08em, 0.18em);
   text-transform: uppercase;
   line-height: 1;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92), 0 0 22px currentColor;
+}
+
+.rubber-stamp--unsold .live-auction__rubber-stamp-inner-box {
+  padding: 7px clamp(14px, 1.9vw, 28px);
+}
+
+.rubber-stamp--unsold .live-auction__rubber-stamp-title {
+  font-size: clamp(1.85rem, 2.45vw, 2.75rem);
+  letter-spacing: clamp(0.08em, 0.12vw + 0.06em, 0.15em);
 }
 
 /* Sold Theme Stamp (Emerald) */
@@ -879,16 +891,38 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 6px 28px;
+    padding: 6px 26px;
+    max-width: calc(100vw - 4.5rem);
+    box-sizing: border-box;
     border-radius: 12px;
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     font-weight: 950;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     z-index: 4;
     white-space: nowrap;
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
+  }
+
+  .mobile-card__status-capsule.status-capsule--unsold {
+    padding: 6px 20px;
+    font-size: 1.18rem;
+    letter-spacing: 0.14em;
+  }
+
+  @media (max-width: 380px) {
+    .mobile-card__status-capsule {
+      padding: 5px 20px;
+      font-size: 1.15rem;
+      letter-spacing: 0.14em;
+    }
+
+    .mobile-card__status-capsule.status-capsule--unsold {
+      padding: 5px 16px;
+      font-size: 1.05rem;
+      letter-spacing: 0.11em;
+    }
   }
 
   .status-capsule--sold {

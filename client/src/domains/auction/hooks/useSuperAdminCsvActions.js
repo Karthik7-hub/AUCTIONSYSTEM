@@ -19,7 +19,13 @@ export function useSuperAdminCsvActions({ showAlert, fetchAuctions }) {
         importSummary: null
     });
 
+    const isCompletedAuction = (auction) => Boolean(auction && (auction.status === 'completed' || auction.isActive === false));
+
     const openImportModal = (auction, type = 'players') => {
+        if (isCompletedAuction(auction)) {
+            showAlert('Tournament Completed', 'CSV import is disabled for completed tournaments.', 'warning');
+            return;
+        }
         setCsvModal({
             isOpen: true,
             auction,
@@ -56,6 +62,10 @@ export function useSuperAdminCsvActions({ showAlert, fetchAuctions }) {
 
     const executeBulkImport = async () => {
         if (!csvModal.parsedRows.length || !csvModal.auction) return;
+        if (isCompletedAuction(csvModal.auction)) {
+            showAlert('Tournament Completed', 'CSV import is disabled for completed tournaments.', 'warning');
+            return;
+        }
         setCsvModal(prev => ({ ...prev, isUploading: true }));
 
         try {

@@ -274,6 +274,8 @@ const registerAuctionSockets = (io) => {
 
                 const pId = state.currentPlayerId;
                 state.status = 'UNSOLD';
+                state.leadingTeamId = null;
+                state.bidHistory = [];
                 state.version += 1;
 
                 const player = state.players.get(pId);

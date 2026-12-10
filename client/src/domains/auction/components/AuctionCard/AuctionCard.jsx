@@ -68,12 +68,16 @@ export default function AuctionCard({
                 {/* CSV Actions Bar for Active / Completed Auctions */}
                 {!isArchived && (
                     <div className="super-auction-csv-row">
-                        <Button onClick={() => onOpenImport(auction, 'players')} variant="secondary" style={{ fontSize: '0.75rem', padding: '4px 8px' }}>
-                            <Upload className="w-3 h-3" /> + Players CSV
-                        </Button>
-                        <Button onClick={() => onOpenImport(auction, 'teams')} variant="secondary" style={{ fontSize: '0.75rem', padding: '4px 8px' }}>
-                            <Upload className="w-3 h-3" /> + Teams CSV
-                        </Button>
+                        {currentStatus !== 'completed' && (
+                            <>
+                                <Button onClick={() => onOpenImport(auction, 'players')} variant="secondary" style={{ fontSize: '0.75rem', padding: '4px 8px' }}>
+                                    <Upload className="w-3 h-3" /> + Players CSV
+                                </Button>
+                                <Button onClick={() => onOpenImport(auction, 'teams')} variant="secondary" style={{ fontSize: '0.75rem', padding: '4px 8px' }}>
+                                    <Upload className="w-3 h-3" /> + Teams CSV
+                                </Button>
+                            </>
+                        )}
                         <Button onClick={() => onExportPlayers(auction)} variant="secondary" style={{ fontSize: '0.75rem', padding: '4px 8px' }}>
                             <Download className="w-3 h-3" /> Export Players
                         </Button>

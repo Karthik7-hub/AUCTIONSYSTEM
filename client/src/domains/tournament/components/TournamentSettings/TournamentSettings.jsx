@@ -19,8 +19,10 @@ export default function TournamentSettings({
     onRefresh,
     showAlert,
     onLogout,
-    onOpenImport
+    onOpenImport,
+    isCompleted = false
 }) {
+    const tournamentCompleted = Boolean(isCompleted || config?.status === 'completed' || config?.isActive === false);
     // Local Editable Configurations
     const [localRoles, setLocalRoles] = useState(roles);
     const [localCategories, setLocalCategories] = useState(categories);
@@ -129,10 +131,10 @@ export default function TournamentSettings({
                 toCsvCell(p.name),
                 toCsvCell(p.role),
                 toCsvCell(p.category),
-                p.basePrice || 0,
+                p.basePrice ?? 0,
                 status,
                 toCsvCell(teamName),
-                p.isSold ? (p.soldPrice || 0) : 0,
+                p.isSold ? (p.soldPrice ?? 0) : 0,
                 toCsvCell(p.photoUrl)
             ].join(',');
         });
@@ -166,9 +168,9 @@ export default function TournamentSettings({
 
         const rows = teamsList.map(t => [
             toCsvCell(t.name),
-            t.budget || 0,
-            t.spent || 0,
-            (t.budget || 0) - (t.spent || 0),
+            t.budget ?? 0,
+            t.spent ?? 0,
+            (t.budget ?? 0) - (t.spent ?? 0),
             toCsvCell(t.color || '#3B82F6'),
             toCsvCell(t.logoText),
             toCsvCell(t.photoUrl)
@@ -178,20 +180,35 @@ export default function TournamentSettings({
         downloadCSVFile(`auction_teams_${(auctionName || 'tournament').replace(/\s+/g, '_')}_${Date.now()}.csv`, csvContent);
     };
 
-    // Download Sample Players CSV Template
+    // Download Sample Players CSV Template (uses only currently configured roles & categories, escaped cleanly)
     const handleDownloadPlayerTemplate = () => {
         const headers = ['Name', 'Role', 'Category', 'BasePrice', 'PhotoUrl'];
-        const sampleRows = [
-            ['Virat Kohli', localRoles[0] || 'Batsman', localCategories[0] || 'Marquee', '200', ''],
-            ['Jasprit Bumrah', localRoles[1] || 'Bowler', localCategories[0] || 'Marquee', '200', ''],
-            ['Hardik Pandya', localRoles[2] || 'All Rounder', localCategories[1] || 'Set 1', '150', '']
+        const activeRoles = localRoles.length > 0 ? localRoles : (roles.length > 0 ? roles : ['Batsman']);
+        const activeCategories = localCategories.length > 0 ? localCategories : (categories.length > 0 ? categories : ['Marquee']);
+        const samplePlayers = [
+            { name: 'Virat Kohli', price: '200' },
+            { name: 'Jasprit Bumrah', price: '200' },
+            { name: 'Hardik Pandya', price: '150' }
         ];
+        const rowCount = Math.max(3, Math.min(Math.max(activeRoles.length, activeCategories.length), 6));
+        const sampleRows = Array.from({ length: rowCount }, (_, idx) => {
+            const preset = samplePlayers[idx];
+            const playerName = preset ? preset.name : `Sample Player ${idx + 1}`;
+            const basePrice = preset ? preset.price : '100';
+            return [
+                playerName,
+                activeRoles[idx % activeRoles.length],
+                activeCategories[idx % activeCategories.length],
+                basePrice,
+                ''
+            ];
+        });
 
-        const csvContent = [headers.join(','), ...sampleRows.map(r => r.join(','))].join('\n');
+        const csvContent = [headers.join(','), ...sampleRows.map(r => r.map(toCsvCell).join(','))].join('\n');
         downloadCSVFile('sample_players_template.csv', csvContent);
     };
 
-    // Download Sample Teams CSV Template
+    // Download Sample Teams CSV Template (escaped cleanly)
     const handleDownloadTeamTemplate = () => {
         const headers = ['Team Name', 'Budget', 'Color', 'LogoText', 'PhotoUrl'];
         const sampleRows = [
@@ -200,7 +217,7 @@ export default function TournamentSettings({
             ['Team Saptagiri', '10000', '#22C55E', 'TS', '']
         ];
 
-        const csvContent = [headers.join(','), ...sampleRows.map(r => r.join(','))].join('\n');
+        const csvContent = [headers.join(','), ...sampleRows.map(r => r.map(toCsvCell).join(','))].join('\n');
         downloadCSVFile('sample_teams_template.csv', csvContent);
     };
 
@@ -231,6 +248,7 @@ export default function TournamentSettings({
                 handleDownloadPlayerTemplate={handleDownloadPlayerTemplate}
                 handleDownloadTeamTemplate={handleDownloadTeamTemplate}
                 onOpenImport={onOpenImport}
+                isCompleted={tournamentCompleted}
             />
 
             {/* 3. Appearance & Session Controls */}

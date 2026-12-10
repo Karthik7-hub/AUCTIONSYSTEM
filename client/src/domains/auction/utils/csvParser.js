@@ -55,6 +55,7 @@ const validateOptionalPhotoUrl = (rawUrl) => {
     return { valid: true, value: trimmed };
 };
 
+const HEX_COLOR_PATTERN = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const PHOTO_URL_COL_PATTERNS = [/^captain\s*photo\s*url$/i, /^photo\s*url$/i, /^image\s*url$/i, /^photo$/i, /^image$/i];
 
 export const parseAndValidateCSV = (text, type) => {
@@ -119,12 +120,15 @@ export const parseAndValidateCSV = (text, type) => {
             const logoTextStr = getColValue(rowMap, [/^logo\s*text$/i, /^logo$/i, /^initials$/i]);
             const photoCheck = validateOptionalPhotoUrl(getColValue(rowMap, PHOTO_URL_COL_PATTERNS));
             const budget = Number(budgetStr);
-            const color = colorStr && colorStr.trim() ? colorStr.trim() : '#3B82F6';
-            const logoText = logoTextStr && logoTextStr.trim() ? logoTextStr.trim() : '';
+            const rawColor = colorStr ? colorStr.trim() : '';
+            const hasValidColor = !rawColor || HEX_COLOR_PATTERN.test(rawColor);
+            const color = rawColor || '#3B82F6';
+            const logoText = logoTextStr && logoTextStr.trim() ? logoTextStr.trim().toUpperCase().slice(0, 3) : '';
 
             let rowError = null;
             if (!name) rowError = "Missing Team Name";
             else if (budgetStr === '' || isNaN(budget) || budget <= 0) rowError = "Invalid or Missing Budget";
+            else if (!hasValidColor) rowError = "Invalid Team Color (use hex format e.g. #3B82F6)";
             else if (!photoCheck.valid) rowError = photoCheck.error;
             else if (seenNames.has(name.toLowerCase())) rowError = `Duplicate Team Name: "${name}"`;
 
@@ -151,17 +155,30 @@ export const parseAndValidateCSV = (text, type) => {
 };
 
 export const downloadSampleCSV = (type) => {
-    let content = '';
+    let headers = [];
+    let rows = [];
     let fileName = '';
 
     if (type === 'players') {
-        content = "Name,Role,Category,Base Price,PhotoUrl\nPlayer 1,Batsman,Marquee,100,\nPlayer 2,Bowler,Set 1,50,\nPlayer 3,All Rounder,Set 1,50,\nPlayer 4,Wicket Keeper,Set 2,20,";
+        headers = ['Name', 'Role', 'Category', 'Base Price', 'PhotoUrl'];
+        rows = [
+            ['Player 1', 'Batsman', 'Marquee', '100', ''],
+            ['Player 2', 'Bowler', 'Set 1', '50', ''],
+            ['Player 3', 'All Rounder', 'Set 1', '50', ''],
+            ['Player 4', 'Wicket Keeper', 'Set 2', '20', '']
+        ];
         fileName = "players_sample_template.csv";
     } else {
-        content = "Team Name,Budget,Color,Logo Text,PhotoUrl\nTeam Alpha,10000,#3B82F6,TA,\nTeam Beta,10000,#10B981,TB,\nTeam Gamma,10000,#EF4444,TG,";
+        headers = ['Team Name', 'Budget', 'Color', 'Logo Text', 'PhotoUrl'];
+        rows = [
+            ['Team Alpha', '10000', '#3B82F6', 'TA', ''],
+            ['Team Beta', '10000', '#10B981', 'TB', ''],
+            ['Team Gamma', '10000', '#EF4444', 'TG', '']
+        ];
         fileName = "teams_sample_template.csv";
     }
 
+    const content = [headers.join(','), ...rows.map(r => r.map(toCsvCell).join(','))].join('\n');
     const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -170,4 +187,5 @@ export const downloadSampleCSV = (type) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 };

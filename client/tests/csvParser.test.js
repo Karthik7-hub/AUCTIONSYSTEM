@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseCSVLine, parseAndValidateCSV } from '../src/domains/auction/utils/csvParser';
+import { parseCSVLine, parseAndValidateCSV, toCsvCell } from '../src/domains/auction/utils/csvParser';
 
 describe('csvParser', () => {
     describe('parseCSVLine', () => {
@@ -131,6 +131,27 @@ Bad Photo,Bowler,Set 1,100,data:image/png;base64,iVBORw0KGgo=`;
             expect(result.validationErrors).toHaveLength(1);
             expect(result.validationErrors[0].error).toMatch(/Invalid Photo URL/i);
         });
+
+        it('round-trips escaped custom roles and categories containing commas while preserving original row numbers', () => {
+            const csvText = [
+                'Name,Role,Category,BasePrice,PhotoUrl',
+                `${toCsvCell('Bad Row')},${toCsvCell('Batsman')},${toCsvCell('Set 1')},-5,""`,
+                `${toCsvCell('Player With Comma Role')},${toCsvCell('All-Rounder, Fast')},${toCsvCell('Set 1, Tier A')},0,${toCsvCell('https://example.com/p.jpg')}`
+            ].join('\n');
+
+            const result = parseAndValidateCSV(csvText, 'players');
+            expect(result.validationErrors).toHaveLength(1);
+            expect(result.validationErrors[0].row).toBe(2);
+            expect(result.parsedRows).toHaveLength(1);
+            expect(result.parsedRows[0]).toMatchObject({
+                rowNumber: 3,
+                name: 'Player With Comma Role',
+                role: 'All-Rounder, Fast',
+                category: 'Set 1, Tier A',
+                basePrice: 0,
+                photoUrl: 'https://example.com/p.jpg'
+            });
+        });
     });
 
     describe('parseAndValidateCSV - Teams', () => {
@@ -148,6 +169,23 @@ Mumbai Indians,1000,#004BA0,MI`;
                 color: '#FFFF00',
                 logoText: 'CSK'
             });
+        });
+
+        it('normalizes logoText to 3 uppercase chars and rejects invalid hex colors', () => {
+            const csvText = `Team Name,Budget,Color,LogoText,PhotoUrl
+Royal Warriors,1500,#0f8, rwxyz ,
+Invalid Color Team,1500,blue,ICT,`;
+
+            const result = parseAndValidateCSV(csvText, 'teams');
+            expect(result.parsedRows).toHaveLength(1);
+            expect(result.parsedRows[0]).toMatchObject({
+                name: 'Royal Warriors',
+                budget: 1500,
+                color: '#0f8',
+                logoText: 'RWX'
+            });
+            expect(result.validationErrors).toHaveLength(1);
+            expect(result.validationErrors[0].error).toMatch(/hex/i);
         });
 
         it('parses optional Captain PhotoUrl and rejects Base64 values for teams', () => {

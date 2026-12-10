@@ -5,6 +5,21 @@ const AuctionEngine = require('../services/AuctionEngine');
 const { isAuthorizedForAuction } = require('../middleware/auth');
 const { sanitizePhotoUrl } = require('../utils/photoUrl');
 
+const HEX_COLOR_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+const normalizeTeamLogo = (rawLogo) => String(rawLogo ?? '').trim().toUpperCase().slice(0, 3);
+
+const normalizeTeamColor = (rawColor, fallback = '#3B82F6') => {
+    const trimmed = String(rawColor ?? '').trim();
+    if (!trimmed) return fallback;
+    if (!HEX_COLOR_REGEX.test(trimmed)) {
+        const err = new Error('Team color must be a valid hex code (e.g. #3B82F6).');
+        err.status = 400;
+        throw err;
+    }
+    return trimmed;
+};
+
 const createTeam = async (req, res) => {
     try {
         let { auctionId, name, budget, color, logoText, photoUrl } = req.body;
@@ -28,14 +43,16 @@ const createTeam = async (req, res) => {
         }
 
         const cleanPhotoUrl = photoUrl !== undefined ? sanitizePhotoUrl(photoUrl) : '';
+        const cleanColor = normalizeTeamColor(color, '#3b82f6');
+        const cleanLogoText = normalizeTeamLogo(logoText);
 
         const team = new Team({
             auctionId,
             name: String(name).trim(),
             budget: budgetNum,
             spent: 0,
-            color: color || '#3b82f6',
-            logoText: logoText || '',
+            color: cleanColor,
+            logoText: cleanLogoText,
             photoUrl: cleanPhotoUrl,
             players: []
         });
@@ -60,14 +77,21 @@ const bulkCreateTeams = async (req, res) => {
         }
 
         const isObjectId = /^[a-fA-F0-9]{24}$/.test(auctionId);
+        let auctionObj = null;
         if (!isObjectId) {
-            const auction = await Auction.findOne({ slug: auctionId }).select('_id').lean();
-            if (!auction) return res.status(404).json({ error: "Auction not found" });
-            auctionId = auction._id;
+            auctionObj = await Auction.findOne({ slug: auctionId }).select('_id status isActive').lean();
+            if (!auctionObj) return res.status(404).json({ error: "Auction not found" });
+            auctionId = auctionObj._id;
+        } else {
+            auctionObj = await Auction.findById(auctionId).select('_id status isActive').lean();
+            if (!auctionObj) return res.status(404).json({ error: "Auction not found" });
         }
 
         if (!isAuthorizedForAuction(req.tokenPayload, auctionId)) {
             return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
+        }
+        if (auctionObj.status === 'completed' || auctionObj.isActive === false) {
+            return res.status(400).json({ error: "Cannot import teams into a completed tournament" });
         }
 
         const existingTeams = await Team.find({ auctionId }).select('name').lean();
@@ -77,7 +101,8 @@ const bulkCreateTeams = async (req, res) => {
         const errors = [];
 
         teams.forEach((item, index) => {
-            const rowNumber = index + 1;
+            const parsedRowNum = Number(item?.rowNumber);
+            const rowNumber = Number.isInteger(parsedRowNum) && parsedRowNum > 0 ? parsedRowNum : index + 1;
             const name = item.name ? String(item.name).trim() : '';
             const budget = Number(item.budget);
 
@@ -87,6 +112,14 @@ const bulkCreateTeams = async (req, res) => {
             }
             if (isNaN(budget) || budget <= 0) {
                 errors.push({ row: rowNumber, error: "Invalid or missing budget" });
+                return;
+            }
+
+            let cleanColor = '#3b82f6';
+            try {
+                cleanColor = normalizeTeamColor(item.color, '#3b82f6');
+            } catch (colorErr) {
+                errors.push({ row: rowNumber, error: colorErr.message });
                 return;
             }
 
@@ -111,8 +144,8 @@ const bulkCreateTeams = async (req, res) => {
                 name,
                 budget,
                 spent: 0,
-                color: item.color || '#3b82f6',
-                logoText: item.logoText || '',
+                color: cleanColor,
+                logoText: normalizeTeamLogo(item.logoText),
                 photoUrl: cleanPhotoUrl,
                 players: []
             });
@@ -152,14 +185,18 @@ const updateTeam = async (req, res) => {
         }
 
         const updatePayload = {};
-        if (req.body.name !== undefined) updatePayload.name = String(req.body.name).trim();
+        if (req.body.name !== undefined) {
+            const trimmedName = String(req.body.name).trim();
+            if (!trimmedName) return res.status(400).json({ error: "Team name is required" });
+            updatePayload.name = trimmedName;
+        }
         if (req.body.budget !== undefined) {
             const b = Number(req.body.budget);
-            if (isNaN(b) || b < 0) return res.status(400).json({ error: "Budget must be a non-negative number" });
+            if (isNaN(b) || b <= 0) return res.status(400).json({ error: "Budget must be a positive number" });
             updatePayload.budget = b;
         }
-        if (req.body.color !== undefined) updatePayload.color = req.body.color;
-        if (req.body.logoText !== undefined) updatePayload.logoText = req.body.logoText;
+        if (req.body.color !== undefined) updatePayload.color = normalizeTeamColor(req.body.color, '#3b82f6');
+        if (req.body.logoText !== undefined) updatePayload.logoText = normalizeTeamLogo(req.body.logoText);
         if (req.body.photoUrl !== undefined) updatePayload.photoUrl = sanitizePhotoUrl(req.body.photoUrl);
 
         const team = await Team.findByIdAndUpdate(req.params.id, updatePayload, { new: true });

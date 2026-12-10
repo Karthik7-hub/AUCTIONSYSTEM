@@ -11,7 +11,8 @@ export default function CsvDataTools({
     handleExportTeamsCSV,
     handleDownloadPlayerTemplate,
     handleDownloadTeamTemplate,
-    onOpenImport
+    onOpenImport,
+    isCompleted = false
 }) {
     return (
         <div className="settings-card">
@@ -52,7 +53,7 @@ export default function CsvDataTools({
                         <Button onClick={handleDownloadPlayerTemplate} variant="secondary" size="md" className="settings-csv-btn" style={{ flex: 1 }}>
                             Template
                         </Button>
-                        {onOpenImport && (
+                        {onOpenImport && !isCompleted && (
                             <Button onClick={() => onOpenImport('players')} variant="primary" size="md" className="settings-csv-btn" style={{ flex: 1 }}>
                                 <Upload className="w-4 h-4" /> Import Players
                             </Button>
@@ -91,7 +92,7 @@ export default function CsvDataTools({
                         <Button onClick={handleDownloadTeamTemplate} variant="secondary" size="md" className="settings-csv-btn" style={{ flex: 1 }}>
                             Template
                         </Button>
-                        {onOpenImport && (
+                        {onOpenImport && !isCompleted && (
                             <Button onClick={() => onOpenImport('teams')} variant="primary" size="md" className="settings-csv-btn" style={{ flex: 1 }}>
                                 <Upload className="w-4 h-4" /> Import Teams
                             </Button>

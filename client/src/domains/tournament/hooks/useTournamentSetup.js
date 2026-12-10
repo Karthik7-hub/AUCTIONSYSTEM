@@ -9,6 +9,7 @@ import { copyToClipboard } from '@shared/utils/clipboard';
 import { useTournamentMetrics } from './useTournamentMetrics';
 
 const VALID_SETUP_TABS = new Set(['overview', 'teams', 'players', 'settings']);
+const HEX_COLOR_PATTERN = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 /**
  * Custom hook orchestrating Tournament Setup workspace state, theme, team CRUD, and metrics
@@ -97,14 +98,35 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
     // Team Operations
     const handleCreateTeam = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
-        if (!newTeam.name.trim()) return;
+        if (!newTeam.name.trim()) {
+            showAlert('Validation Error', 'Team name is required.', 'warning');
+            return;
+        }
+        const budgetNum = Number(newTeam.budget);
+        if (isNaN(budgetNum) || budgetNum <= 0) {
+            showAlert('Invalid Budget', 'Team purse budget must be greater than 0.', 'warning');
+            return;
+        }
+        const trimmedColor = String(newTeam.color ?? '').trim() || '#3B82F6';
+        if (!HEX_COLOR_PATTERN.test(trimmedColor)) {
+            showAlert('Invalid Color', 'Team color must be a valid hex code (e.g. #3B82F6).', 'warning');
+            return;
+        }
         if (isBase64ImageUrl(newTeam.photoUrl)) {
             showAlert('Invalid Captain Photo URL', 'Base64 images are not supported. Please provide a Google Drive link or image URL.', 'warning');
             return;
         }
         try {
             const trimmedPhotoUrl = String(newTeam.photoUrl ?? '').trim();
-            await createTeam({ ...newTeam, photoUrl: trimmedPhotoUrl, auctionId: canonicalAuctionId });
+            const normalizedLogoText = String(newTeam.logoText ?? '').trim().toUpperCase().slice(0, 3);
+            await createTeam({
+                ...newTeam,
+                budget: budgetNum,
+                color: trimmedColor,
+                logoText: normalizedLogoText,
+                photoUrl: trimmedPhotoUrl,
+                auctionId: canonicalAuctionId
+            });
             setNewTeam({ name: '', budget: 1000, color: '#3B82F6', logoText: '', photoUrl: '' });
             setIsAddingTeam(false);
             if (onRefresh) onRefresh();
@@ -115,7 +137,21 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
 
     const handleUpdateTeam = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
-        if (!editTeamData.name.trim() || !selectedTeam) return;
+        if (!selectedTeam) return;
+        if (!editTeamData.name.trim()) {
+            showAlert('Validation Error', 'Team name is required.', 'warning');
+            return;
+        }
+        const budgetNum = Number(editTeamData.budget);
+        if (isNaN(budgetNum) || budgetNum <= 0) {
+            showAlert('Invalid Budget', 'Team purse budget must be greater than 0.', 'warning');
+            return;
+        }
+        const trimmedColor = String(editTeamData.color ?? '').trim() || '#3B82F6';
+        if (!HEX_COLOR_PATTERN.test(trimmedColor)) {
+            showAlert('Invalid Color', 'Team color must be a valid hex code (e.g. #3B82F6).', 'warning');
+            return;
+        }
         if (isBase64ImageUrl(editTeamData.photoUrl)) {
             showAlert('Invalid Captain Photo URL', 'Base64 images are not supported. Please provide a Google Drive link or image URL.', 'warning');
             return;
@@ -123,6 +159,9 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
         try {
             const payload = {
                 ...editTeamData,
+                budget: budgetNum,
+                color: trimmedColor,
+                logoText: String(editTeamData.logoText ?? '').trim().toUpperCase().slice(0, 3),
                 photoUrl: String(editTeamData.photoUrl ?? '').trim()
             };
             await updateTeam(selectedTeam._id, payload);
@@ -165,7 +204,12 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
     };
 
     // CSV Import Handlers
+    const isTournamentCompleted = config?.status === 'completed' || config?.isActive === false;
     const openImportModal = (type = 'teams') => {
+        if (isTournamentCompleted) {
+            showAlert('Tournament Completed', 'CSV import is disabled for completed tournaments.', 'warning');
+            return;
+        }
         setCsvModal({
             isOpen: true,
             type,
@@ -201,6 +245,10 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
 
     const executeBulkImport = async () => {
         if (!csvModal.parsedRows.length) return;
+        if (isTournamentCompleted) {
+            showAlert('Tournament Completed', 'CSV import is disabled for completed tournaments.', 'warning');
+            return;
+        }
         setCsvModal(prev => ({ ...prev, isUploading: true }));
 
         try {

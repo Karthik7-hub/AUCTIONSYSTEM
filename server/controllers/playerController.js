@@ -3,6 +3,7 @@ const Team = require('../models/Team');
 const Auction = require('../models/Auction');
 const AuctionEngine = require('../services/AuctionEngine');
 const { isAuthorizedForAuction } = require('../middleware/auth');
+const { sanitizePhotoUrl } = require('../utils/photoUrl');
 
 const createPlayer = async (req, res) => {
     try {
@@ -70,29 +71,37 @@ const createPlayer = async (req, res) => {
             return res.status(400).json({ error: "Player name is required" });
         }
 
-        const player = new Player({ 
+        const playerPayload = {
             name,
             role: finalRole,
             category: finalCategory,
-            basePrice: basePriceNum, 
-            auctionId, 
+            basePrice: basePriceNum,
+            auctionId,
             order: nextOrder,
             isSold: false,
             isUnsold: false,
             soldTo: null,
             soldPrice: 0,
             bidHistory: []
-        });
+        };
+        if (req.body.photoUrl !== undefined) {
+            playerPayload.photoUrl = sanitizePhotoUrl(req.body.photoUrl);
+        }
+
+        const player = new Player(playerPayload);
         await player.save();
 
         // Sync into RAM engine cache
         AuctionEngine.addOrUpdatePlayer(auctionId, player);
 
         const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
-        emit(auctionId.toString(), 'player_updated', { player });
+        emit(auctionId.toString(), 'player_updated', {
+            player,
+            ...(changed ? { roles: auctionObj.roles, categories: auctionObj.categories } : {})
+        });
         res.status(201).json(player);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(err.status || 500).json({ error: err.message });
     }
 };
 
@@ -156,6 +165,16 @@ const bulkCreatePlayers = async (req, res) => {
                 return;
             }
 
+            let cleanPhotoUrl;
+            if (item.photoUrl !== undefined && String(item.photoUrl).trim() !== '') {
+                try {
+                    cleanPhotoUrl = sanitizePhotoUrl(item.photoUrl);
+                } catch (photoErr) {
+                    errors.push({ row: rowNumber, error: photoErr.message, name });
+                    return;
+                }
+            }
+
             if (existingNames.has(name.toLowerCase())) {
                 errors.push({ row: rowNumber, error: `Duplicate player name: "${name}"` });
                 return;
@@ -184,7 +203,7 @@ const bulkCreatePlayers = async (req, res) => {
                 changed = true;
             }
 
-            validDocs.push({
+            const docPayload = {
                 auctionId,
                 name,
                 role: finalRole,
@@ -196,7 +215,11 @@ const bulkCreatePlayers = async (req, res) => {
                 soldTo: null,
                 soldPrice: 0,
                 bidHistory: []
-            });
+            };
+            if (cleanPhotoUrl !== undefined) {
+                docPayload.photoUrl = cleanPhotoUrl;
+            }
+            validDocs.push(docPayload);
         });
 
         if (changed) {
@@ -214,7 +237,13 @@ const bulkCreatePlayers = async (req, res) => {
                 Player.find({ auctionId }).sort({ order: 1 }).lean()
             ]);
             const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
-            emit(auctionId.toString(), 'data_refreshed', { teams: allTeams, players: allPlayers, updatedAt: Date.now() });
+            emit(auctionId.toString(), 'data_refreshed', {
+                teams: allTeams,
+                players: allPlayers,
+                roles: auctionObj.roles,
+                categories: auctionObj.categories,
+                updatedAt: Date.now()
+            });
         }
 
         res.json({
@@ -248,6 +277,10 @@ const updatePlayer = async (req, res) => {
             allowedUpdates.basePrice = basePriceNum;
         }
 
+        if (req.body.photoUrl !== undefined) {
+            allowedUpdates.photoUrl = sanitizePhotoUrl(req.body.photoUrl);
+        }
+
         const playerToUpdate = await Player.findById(req.params.id);
         if (!playerToUpdate) return res.status(404).json({ error: "Player not found" });
 
@@ -255,9 +288,9 @@ const updatePlayer = async (req, res) => {
             return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
         }
 
+        let changed = false;
         const auctionObj = await Auction.findById(playerToUpdate.auctionId);
         if (auctionObj) {
-            let changed = false;
             let updatedCategories = [...(auctionObj.categories || [])];
             let updatedRoles = [...(auctionObj.roles || [])];
 
@@ -303,10 +336,13 @@ const updatePlayer = async (req, res) => {
         AuctionEngine.addOrUpdatePlayer(player.auctionId, player);
 
         const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
-        emit(player.auctionId.toString(), 'player_updated', { player });
+        emit(player.auctionId.toString(), 'player_updated', {
+            player,
+            ...(changed && auctionObj ? { roles: auctionObj.roles, categories: auctionObj.categories } : {})
+        });
         res.json(player);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(err.status || 500).json({ error: err.message });
     }
 };
 

@@ -146,9 +146,18 @@ export default function AuctionLayout() {
             }
         });
 
-        newSocket.on(SOCKET_EVENTS.PLAYER_UPDATED, ({ player }) => {
-            setPlayersById(prev => ({ ...prev, [player._id]: player }));
-            setOrderedPlayerIds(prev => prev.includes(player._id) ? prev : [...prev, player._id]);
+        newSocket.on(SOCKET_EVENTS.PLAYER_UPDATED, ({ player, roles, categories }) => {
+            if (player) {
+                setPlayersById(prev => ({ ...prev, [player._id]: player }));
+                setOrderedPlayerIds(prev => prev.includes(player._id) ? prev : [...prev, player._id]);
+            }
+            if (roles || categories) {
+                setConfig(prev => prev ? {
+                    ...prev,
+                    ...(Array.isArray(roles) ? { roles } : {}),
+                    ...(Array.isArray(categories) ? { categories } : {})
+                } : prev);
+            }
         });
 
         newSocket.on(SOCKET_EVENTS.PLAYER_DELETED, ({ playerId, updatedTeam }) => {
@@ -184,7 +193,15 @@ export default function AuctionLayout() {
             if (team) setTeamsById(prev => ({ ...prev, [team._id]: team }));
         });
 
-        newSocket.on(SOCKET_EVENTS.DATA_REFRESHED, ({ teams: refreshedTeams, players: refreshedPlayers } = {}) => {
+        newSocket.on(SOCKET_EVENTS.DATA_REFRESHED, ({ teams: refreshedTeams, players: refreshedPlayers, roles, categories, config: refreshedConfig } = {}) => {
+            if (refreshedConfig || Array.isArray(roles) || Array.isArray(categories)) {
+                setConfig(prev => prev ? {
+                    ...prev,
+                    ...(refreshedConfig || {}),
+                    ...(Array.isArray(roles) ? { roles } : {}),
+                    ...(Array.isArray(categories) ? { categories } : {})
+                } : prev);
+            }
             if (refreshedTeams && refreshedPlayers) {
                 const tMap = {};
                 refreshedTeams.forEach(t => { tMap[t._id] = t; });
@@ -194,7 +211,7 @@ export default function AuctionLayout() {
                 refreshedPlayers.forEach(p => { pMap[p._id] = p; });
                 setPlayersById(pMap);
                 setOrderedPlayerIds(refreshedPlayers.map(p => p._id));
-            } else {
+            } else if (!refreshedConfig && !Array.isArray(roles) && !Array.isArray(categories)) {
                 getAuctionInit(auctionId).then(res => {
                     if (res.data.teams) {
                         const tMap = {};

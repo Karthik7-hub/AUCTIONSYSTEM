@@ -3,10 +3,12 @@ import { UserPlus, Check } from 'lucide-react';
 import Modal from '@shared/components/Modal';
 import Button from '@shared/components/Button';
 import Input from '@shared/components/Input';
+import CustomSelect from '@shared/components/Select/CustomSelect';
+import { PlayerPhotoInput } from '@domains/players';
 import './PlayerModal.css';
 
 /**
- * PlayerAddEditModal - Mobile modal for adding or editing a player
+ * PlayerAddEditModal - Modal popup for adding or editing a player on desktop and mobile
  */
 export default function PlayerAddEditModal({
     isOpen,
@@ -21,107 +23,71 @@ export default function PlayerAddEditModal({
     isSaving,
     theme
 }) {
+    const isEdit = Boolean(editingPlayer);
+    const target = editingPlayer || newPlayer;
+    const updateField = (patch) => {
+        if (isEdit) {
+            setEditingPlayer({ ...editingPlayer, ...patch });
+        } else {
+            setNewPlayer({ ...newPlayer, ...patch });
+        }
+    };
+
     return (
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title={editingPlayer ? "Edit Player" : "Add Player to Pool"}
+            title={isEdit ? "Edit Player" : "Add Player to Pool"}
             maxWidth="28rem"
             theme={theme}
         >
             <div className="players-setup__modal-content">
-                {editingPlayer ? (
-                    <>
-                        <Input 
-                            label="Full Name" 
-                            value={editingPlayer.name} 
-                            onChange={e => setEditingPlayer({ ...editingPlayer, name: e.target.value })} 
-                        />
-                        <Input 
-                            label="Base Bid (₹ Lakhs)" 
-                            type="number" 
-                            className="font-mono" 
-                            value={editingPlayer.basePrice} 
-                            onChange={e => setEditingPlayer({ ...editingPlayer, basePrice: Number(e.target.value) })} 
-                        />
+                <Input 
+                    label="Full Name" 
+                    value={target.name} 
+                    onChange={e => updateField({ name: e.target.value })} 
+                    placeholder={isEdit ? undefined : "e.g. Sachin Tendulkar"} 
+                />
+                <Input 
+                    label="Base Bid (₹ Lakhs)" 
+                    type="number" 
+                    className="font-mono" 
+                    value={target.basePrice} 
+                    onChange={e => updateField({ basePrice: Number(e.target.value) })} 
+                />
 
-                        <div className="players-setup__input-group">
-                            <label className="players-setup__input-label">Playing Role</label>
-                            <select 
-                                className="players-setup__input-field" 
-                                value={editingPlayer.role} 
-                                onChange={e => setEditingPlayer({ ...editingPlayer, role: e.target.value })}
-                            >
-                                {roles.map(r => <option key={r} value={r}>{r}</option>)}
-                            </select>
-                        </div>
-                        <div className="players-setup__input-group">
-                            <label className="players-setup__input-label">Set / Category</label>
-                            <select 
-                                className="players-setup__input-field" 
-                                value={editingPlayer.category} 
-                                onChange={e => setEditingPlayer({ ...editingPlayer, category: e.target.value })}
-                            >
-                                {categories.map(c => <option key={c} value={c}>{c}</option>)}
-                            </select>
-                        </div>
+                <CustomSelect
+                    label="Playing Role"
+                    options={roles}
+                    value={target.role}
+                    onChange={val => updateField({ role: val })}
+                />
+                <CustomSelect
+                    label="Set / Category"
+                    options={categories}
+                    value={target.category}
+                    onChange={val => updateField({ category: val })}
+                />
 
-                        <Button 
-                            onClick={handleSavePlayer} 
-                            loading={isSaving}
-                            variant="primary" 
-                            className="players-setup__submit-btn"
-                        >
-                            <Check className="w-4 h-4" /> Save Changes
-                        </Button>
-                    </>
-                ) : (
-                    <>
-                        <Input 
-                            label="Full Name" 
-                            value={newPlayer.name} 
-                            onChange={e => setNewPlayer({ ...newPlayer, name: e.target.value })} 
-                            placeholder="e.g. Sachin Tendulkar" 
-                        />
-                        <Input 
-                            label="Base Bid (₹ Lakhs)" 
-                            type="number" 
-                            className="font-mono" 
-                            value={newPlayer.basePrice} 
-                            onChange={e => setNewPlayer({ ...newPlayer, basePrice: Number(e.target.value) })} 
-                        />
+                <PlayerPhotoInput
+                    value={target.photoUrl || ''}
+                    onChange={val => updateField({ photoUrl: val })}
+                    playerName={target.name}
+                    showPlaceholderHint={!isEdit}
+                />
 
-                        <div className="players-setup__input-group">
-                            <label className="players-setup__input-label">Playing Role</label>
-                            <select 
-                                className="players-setup__input-field" 
-                                value={newPlayer.role} 
-                                onChange={e => setNewPlayer({ ...newPlayer, role: e.target.value })}
-                            >
-                                {roles.map(r => <option key={r} value={r}>{r}</option>)}
-                            </select>
-                        </div>
-                        <div className="players-setup__input-group">
-                            <label className="players-setup__input-label">Set / Category</label>
-                            <select 
-                                className="players-setup__input-field" 
-                                value={newPlayer.category} 
-                                onChange={e => setNewPlayer({ ...newPlayer, category: e.target.value })}
-                            >
-                                {categories.map(c => <option key={c} value={c}>{c}</option>)}
-                            </select>
-                        </div>
-
-                        <Button 
-                            onClick={handleSavePlayer} 
-                            loading={isSaving} 
-                            variant="primary" 
-                            className="players-setup__submit-btn"
-                        >
-                            <UserPlus className="w-4 h-4" /> Add Player
-                        </Button>
-                    </>
-                )}
+                <Button 
+                    onClick={handleSavePlayer} 
+                    loading={isSaving}
+                    variant="primary" 
+                    className="players-setup__submit-btn"
+                >
+                    {isEdit ? (
+                        <><Check className="w-4 h-4" /> Save Changes</>
+                    ) : (
+                        <><UserPlus className="w-4 h-4" /> Add Player</>
+                    )}
+                </Button>
             </div>
         </Modal>
     );

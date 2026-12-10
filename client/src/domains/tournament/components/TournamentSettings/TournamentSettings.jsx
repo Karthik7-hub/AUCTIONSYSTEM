@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { updateAuction } from '@domains/auction';
+import { updateAuction, toCsvCell } from '@domains/auction';
 import RolesCategoriesConfig from './components/RolesCategoriesConfig/RolesCategoriesConfig';
 import CsvDataTools from './components/CsvDataTools/CsvDataTools';
 import AppearanceSessionSettings from './components/AppearanceSessionSettings/AppearanceSessionSettings';
@@ -76,6 +76,20 @@ export default function TournamentSettings({
         setLocalCategories(localCategories.filter(c => c !== catToRemove));
     };
 
+    const handleReorderCategory = (fromIndex, toIndex) => {
+        if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0 || fromIndex >= localCategories.length || toIndex >= localCategories.length) {
+            return;
+        }
+        const reordered = [...localCategories];
+        const [moved] = reordered.splice(fromIndex, 1);
+        reordered.splice(toIndex, 0, moved);
+        setLocalCategories(reordered);
+    };
+
+    const handleMoveCategory = (index, direction) => {
+        handleReorderCategory(index, index + direction);
+    };
+
     // Save Configurations
     const handleSaveConfigurations = async () => {
         const auctionId = config?._id || config?.id;
@@ -106,19 +120,20 @@ export default function TournamentSettings({
         }
 
         const teamMap = new Map((data?.teams || []).map(t => [t._id, t.name]));
-        const headers = ['Name', 'Role', 'Category', 'Base Price (Lakhs)', 'Status', 'Sold To Team', 'Sold Price (Lakhs)'];
+        const headers = ['Name', 'Role', 'Category', 'Base Price (Lakhs)', 'Status', 'Sold To Team', 'Sold Price (Lakhs)', 'PhotoUrl'];
 
         const rows = playersList.map(p => {
             const teamName = p.soldTo ? (teamMap.get(p.soldTo) || p.soldTo) : '';
             const status = p.isSold ? 'SOLD' : (p.isUnsold ? 'UNSOLD' : 'OPEN');
             return [
-                `"${(p.name || '').replace(/"/g, '""')}"`,
-                `"${(p.role || '').replace(/"/g, '""')}"`,
-                `"${(p.category || '').replace(/"/g, '""')}"`,
+                toCsvCell(p.name),
+                toCsvCell(p.role),
+                toCsvCell(p.category),
                 p.basePrice || 0,
                 status,
-                `"${teamName.replace(/"/g, '""')}"`,
-                p.isSold ? (p.soldPrice || 0) : 0
+                toCsvCell(teamName),
+                p.isSold ? (p.soldPrice || 0) : 0,
+                toCsvCell(p.photoUrl)
             ].join(',');
         });
 
@@ -147,15 +162,16 @@ export default function TournamentSettings({
             return;
         }
 
-        const headers = ['Team Name', 'Budget (Lakhs)', 'Spent (Lakhs)', 'Purse Remaining (Lakhs)', 'Color', 'Logo Text'];
+        const headers = ['Team Name', 'Budget (Lakhs)', 'Spent (Lakhs)', 'Purse Remaining (Lakhs)', 'Color', 'Logo Text', 'PhotoUrl'];
 
         const rows = teamsList.map(t => [
-            `"${(t.name || '').replace(/"/g, '""')}"`,
+            toCsvCell(t.name),
             t.budget || 0,
             t.spent || 0,
             (t.budget || 0) - (t.spent || 0),
-            `"${t.color || '#3B82F6'}"`,
-            `"${(t.logoText || '').replace(/"/g, '""')}"`
+            toCsvCell(t.color || '#3B82F6'),
+            toCsvCell(t.logoText),
+            toCsvCell(t.photoUrl)
         ].join(','));
 
         const csvContent = [headers.join(','), ...rows].join('\n');
@@ -164,11 +180,11 @@ export default function TournamentSettings({
 
     // Download Sample Players CSV Template
     const handleDownloadPlayerTemplate = () => {
-        const headers = ['Name', 'Role', 'Category', 'BasePrice'];
+        const headers = ['Name', 'Role', 'Category', 'BasePrice', 'PhotoUrl'];
         const sampleRows = [
-            ['Virat Kohli', localRoles[0] || 'Batsman', localCategories[0] || 'Marquee', '200'],
-            ['Jasprit Bumrah', localRoles[1] || 'Bowler', localCategories[0] || 'Marquee', '200'],
-            ['Hardik Pandya', localRoles[2] || 'All Rounder', localCategories[1] || 'Set 1', '150']
+            ['Virat Kohli', localRoles[0] || 'Batsman', localCategories[0] || 'Marquee', '200', ''],
+            ['Jasprit Bumrah', localRoles[1] || 'Bowler', localCategories[0] || 'Marquee', '200', ''],
+            ['Hardik Pandya', localRoles[2] || 'All Rounder', localCategories[1] || 'Set 1', '150', '']
         ];
 
         const csvContent = [headers.join(','), ...sampleRows.map(r => r.join(','))].join('\n');
@@ -177,11 +193,11 @@ export default function TournamentSettings({
 
     // Download Sample Teams CSV Template
     const handleDownloadTeamTemplate = () => {
-        const headers = ['Team Name', 'Budget', 'Color', 'LogoText'];
+        const headers = ['Team Name', 'Budget', 'Color', 'LogoText', 'PhotoUrl'];
         const sampleRows = [
-            ['Team Somesh', '10000', '#A855F7', 'TS'],
-            ['Team Mukunda', '10000', '#3B82F6', 'TM'],
-            ['Team Saptagiri', '10000', '#22C55E', 'TS']
+            ['Team Somesh', '10000', '#A855F7', 'TS', ''],
+            ['Team Mukunda', '10000', '#3B82F6', 'TM', ''],
+            ['Team Saptagiri', '10000', '#22C55E', 'TS', '']
         ];
 
         const csvContent = [headers.join(','), ...sampleRows.map(r => r.join(','))].join('\n');
@@ -202,6 +218,8 @@ export default function TournamentSettings({
                 setNewCategoryText={setNewCategoryText}
                 handleAddCategory={handleAddCategory}
                 handleRemoveCategory={handleRemoveCategory}
+                handleMoveCategory={handleMoveCategory}
+                handleReorderCategory={handleReorderCategory}
                 handleSaveConfigurations={handleSaveConfigurations}
                 isSavingConfig={isSavingConfig}
             />

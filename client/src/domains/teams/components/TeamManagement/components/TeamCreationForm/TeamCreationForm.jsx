@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trophy, ChevronLeft, ChevronRight } from 'lucide-react';
 import Button from '@shared/components/Button';
 import Input from '@shared/components/Input';
+import { PlayerPhotoInput } from '@domains/players';
 import './TeamCreationForm.css';
 
 /**
@@ -102,6 +103,13 @@ export default function TeamCreationForm({
                                 </div>
                             </div>
                         </div>
+
+                        <PlayerPhotoInput
+                            label="Captain Photo URL (Optional)"
+                            value={newTeam.photoUrl || ''}
+                            onChange={val => setNewTeam({ ...newTeam, photoUrl: val })}
+                            playerName={newTeam.name || 'Captain'}
+                        />
 
                         <Button
                             type="button"

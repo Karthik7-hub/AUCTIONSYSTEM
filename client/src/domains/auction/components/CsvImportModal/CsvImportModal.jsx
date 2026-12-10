@@ -3,15 +3,20 @@ import { Upload, Download, AlertTriangle, CheckCircle } from 'lucide-react';
 import Modal from '@shared/components/Modal';
 import Button from '@shared/components/Button';
 import { downloadSampleCSV } from '../../utils/csvParser';
+import './CsvImportModal.css';
 
 export default function CsvImportModal({
     isOpen,
     onClose,
     csvModal,
     onFileChange,
-    onExecuteImport
+    onExecuteImport,
+    theme = 'dark'
 }) {
-    if (!isOpen) return null;
+    if (!isOpen || !csvModal) return null;
+
+    const parsedRows = csvModal.parsedRows || [];
+    const validationErrors = csvModal.validationErrors || [];
 
     return (
         <Modal
@@ -20,6 +25,7 @@ export default function CsvImportModal({
             title={`Bulk Import ${csvModal.type === 'players' ? 'Players' : 'Teams'} via CSV`}
             headerGlowIcon={Upload}
             maxWidth="48rem"
+            theme={theme}
             footer={
                 csvModal.importSummary ? (
                     <Button onClick={onClose} variant="primary">Done</Button>
@@ -29,9 +35,9 @@ export default function CsvImportModal({
                         <Button
                             onClick={onExecuteImport}
                             variant="primary"
-                            disabled={csvModal.parsedRows.length === 0 || csvModal.isUploading}
+                            disabled={parsedRows.length === 0 || csvModal.isUploading}
                         >
-                            {csvModal.isUploading ? 'Importing...' : `Import ${csvModal.parsedRows.length} Valid Rows`}
+                            {csvModal.isUploading ? 'Importing...' : `Import ${parsedRows.length} Valid Rows`}
                         </Button>
                     </>
                 )
@@ -43,7 +49,9 @@ export default function CsvImportModal({
                     <div>
                         <p style={{ margin: 0, fontWeight: 'bold' }}>Need a template?</p>
                         <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                            {csvModal.type === 'players' ? 'Columns: Name, Role, Category, Base Price' : 'Columns: Team Name, Budget'}
+                            {csvModal.type === 'players'
+                                ? 'Columns: Name, Role, Category, Base Price, PhotoUrl (optional)'
+                                : 'Columns: Team Name, Budget, Color, LogoText, PhotoUrl (optional)'}
                         </p>
                     </div>
                     <Button onClick={() => downloadSampleCSV(csvModal.type)} variant="secondary" style={{ fontSize: '0.85rem' }}>
@@ -66,13 +74,13 @@ export default function CsvImportModal({
                         </label>
 
                         {/* Row Errors Box if any */}
-                        {csvModal.validationErrors.length > 0 && (
+                        {validationErrors.length > 0 && (
                             <div className="csv-errors-list">
                                 <p style={{ margin: '0 0 var(--sp-1)', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                    <AlertTriangle className="w-4 h-4" /> {csvModal.validationErrors.length} Row Validation Errors (Skipped):
+                                    <AlertTriangle className="w-4 h-4" /> {validationErrors.length} Row Validation Errors (Skipped):
                                 </p>
                                 <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
-                                    {csvModal.validationErrors.map((err, idx) => (
+                                    {validationErrors.map((err, idx) => (
                                         <li key={idx}>Row {err.row}: {err.error}</li>
                                     ))}
                                 </ul>
@@ -80,10 +88,10 @@ export default function CsvImportModal({
                         )}
 
                         {/* Parsed Rows Preview Table */}
-                        {csvModal.parsedRows.length > 0 && (
+                        {parsedRows.length > 0 && (
                             <div>
                                 <p style={{ margin: '0 0 var(--sp-2)', fontWeight: 'bold', color: 'var(--success)' }}>
-                                    ✓ Previewing {csvModal.parsedRows.length} Valid Rows Ready for Import:
+                                    ✓ Previewing {parsedRows.length} Valid Rows Ready for Import:
                                 </p>
                                 <div className="csv-preview-table-wrapper">
                                     <table className="csv-preview-table">
@@ -95,6 +103,7 @@ export default function CsvImportModal({
                                                     <th>Role</th>
                                                     <th>Category</th>
                                                     <th>Base Price</th>
+                                                    <th>Photo URL</th>
                                                 </tr>
                                             ) : (
                                                 <tr>
@@ -103,11 +112,12 @@ export default function CsvImportModal({
                                                     <th>Budget</th>
                                                     <th>Color</th>
                                                     <th>Logo Text</th>
+                                                    <th>Photo URL</th>
                                                 </tr>
                                             )}
                                         </thead>
                                         <tbody>
-                                            {csvModal.parsedRows.map((row, idx) => (
+                                            {parsedRows.map((row, idx) => (
                                                 <tr key={idx}>
                                                     <td>{row.rowNumber}</td>
                                                     <td>{row.name}</td>
@@ -116,6 +126,9 @@ export default function CsvImportModal({
                                                             <td>{row.role}</td>
                                                             <td>{row.category}</td>
                                                             <td>{row.basePrice}</td>
+                                                            <td className="csv-preview-photo-cell" title={row.photoUrl || ''}>
+                                                                {row.photoUrl || '—'}
+                                                            </td>
                                                         </>
                                                     ) : (
                                                         <>
@@ -127,6 +140,9 @@ export default function CsvImportModal({
                                                                 </span>
                                                             </td>
                                                             <td>{row.logoText || '-'}</td>
+                                                            <td className="csv-preview-photo-cell" title={row.photoUrl || ''}>
+                                                                {row.photoUrl || '—'}
+                                                            </td>
                                                         </>
                                                     )}
                                                 </tr>
@@ -149,9 +165,18 @@ export default function CsvImportModal({
                             ✓ {csvModal.importSummary.importedCount} {csvModal.type === 'players' ? 'Players' : 'Teams'} Successfully Imported
                         </p>
                         {csvModal.importSummary.failedCount > 0 && (
-                            <p style={{ margin: 0, color: 'var(--danger)' }}>
-                                ✗ {csvModal.importSummary.failedCount} Failed / Skipped Rows
-                            </p>
+                            <div style={{ marginTop: 'var(--sp-2)' }}>
+                                <p style={{ margin: '0 0 var(--sp-1)', color: 'var(--danger)' }}>
+                                    ✗ {csvModal.importSummary.failedCount} Failed / Skipped Rows
+                                </p>
+                                {Array.isArray(csvModal.importSummary.errors) && csvModal.importSummary.errors.length > 0 && (
+                                    <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.85rem', color: 'var(--danger)' }}>
+                                        {csvModal.importSummary.errors.map((err, idx) => (
+                                            <li key={idx}>Row {err.row}: {err.error}</li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </div>
                         )}
                     </div>
                 )}

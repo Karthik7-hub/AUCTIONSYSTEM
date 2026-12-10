@@ -82,6 +82,7 @@ export function useAuctioneerQueue(data, liveState, config) {
         return {
             remainingByCat,
             activeSet: activeSetFound,
+            setPlayersCount: activeSetFound ? (remainingByCat[activeSetFound]?.length || 0) : 0,
             statuses: result,
             allCompleted: !activeSetFound && queuePlayers.length === 0
         };

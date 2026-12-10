@@ -1,6 +1,8 @@
 /**
- * CSV Parser & Validator for Tournament Bulk Imports (Players and Teams)
+ * CSV Parser, Escaper & Validator for Tournament Bulk Imports/Exports (Players and Teams)
  */
+
+export const toCsvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
 export const parseCSVLine = (line) => {
     const res = [];
@@ -41,8 +43,23 @@ const getColValue = (rowMap, patterns) => {
     return '';
 };
 
+const validateOptionalPhotoUrl = (rawUrl) => {
+    const trimmed = String(rawUrl || '').trim();
+    if (!trimmed) return { valid: true, value: '' };
+    if (/^data:/i.test(trimmed)) {
+        return { valid: false, error: "Base64 image data not allowed (use image URL)" };
+    }
+    if (!/^(https?:\/\/|\/)/i.test(trimmed)) {
+        return { valid: false, error: "Invalid Photo URL (must start with http://, https://, or /)" };
+    }
+    return { valid: true, value: trimmed };
+};
+
+const PHOTO_URL_COL_PATTERNS = [/^captain\s*photo\s*url$/i, /^photo\s*url$/i, /^image\s*url$/i, /^photo$/i, /^image$/i];
+
 export const parseAndValidateCSV = (text, type) => {
-    const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
+    const cleanText = String(text || '').replace(/^\uFEFF/, '');
+    const lines = cleanText.split(/\r?\n/).filter(line => line.trim().length > 0);
     if (lines.length < 2) {
         return {
             parsedRows: [],
@@ -69,7 +86,8 @@ export const parseAndValidateCSV = (text, type) => {
             const name = getColValue(rowMap, [/^name$/i, /player\s*name/i, /name/i]);
             const role = getColValue(rowMap, [/^role$/i, /role/i]);
             const category = getColValue(rowMap, [/^category$/i, /^cat$/i, /category/i]);
-            const priceStr = getColValue(rowMap, [/^base\s*price$/i, /^baseprice$/i, /^base$/i, /^price$/i]);
+            const priceStr = getColValue(rowMap, [/^base\s*price$/i, /^baseprice$/i, /^base\s*price\b/i, /^base$/i, /^price$/i]);
+            const photoCheck = validateOptionalPhotoUrl(getColValue(rowMap, PHOTO_URL_COL_PATTERNS));
             const basePrice = Number(priceStr);
 
             let rowError = null;
@@ -77,20 +95,29 @@ export const parseAndValidateCSV = (text, type) => {
             else if (!role) rowError = "Missing Role";
             else if (!category) rowError = "Missing Category";
             else if (priceStr === '' || isNaN(basePrice) || basePrice < 0) rowError = "Invalid or Missing Base Price";
+            else if (!photoCheck.valid) rowError = photoCheck.error;
             else if (seenNames.has(name.toLowerCase())) rowError = `Duplicate Player Name: "${name}"`;
 
             if (rowError) {
                 errors.push({ row: rowNumber, error: rowError, name });
             } else {
                 seenNames.add(name.toLowerCase());
-                rows.push({ rowNumber, name, role, category, basePrice });
+                rows.push({
+                    rowNumber,
+                    name,
+                    role,
+                    category,
+                    basePrice,
+                    ...(photoCheck.value ? { photoUrl: photoCheck.value } : {})
+                });
             }
         } else {
             // Teams
             const name = getColValue(rowMap, [/^team\s*name$/i, /^team$/i, /^name$/i]);
-            const budgetStr = getColValue(rowMap, [/^budget$/i, /^initial\s*budget$/i]);
+            const budgetStr = getColValue(rowMap, [/^budget$/i, /^initial\s*budget$/i, /^budget\b/i]);
             const colorStr = getColValue(rowMap, [/^color$/i, /^hex$/i, /^team\s*color$/i]);
             const logoTextStr = getColValue(rowMap, [/^logo\s*text$/i, /^logo$/i, /^initials$/i]);
+            const photoCheck = validateOptionalPhotoUrl(getColValue(rowMap, PHOTO_URL_COL_PATTERNS));
             const budget = Number(budgetStr);
             const color = colorStr && colorStr.trim() ? colorStr.trim() : '#3B82F6';
             const logoText = logoTextStr && logoTextStr.trim() ? logoTextStr.trim() : '';
@@ -98,13 +125,21 @@ export const parseAndValidateCSV = (text, type) => {
             let rowError = null;
             if (!name) rowError = "Missing Team Name";
             else if (budgetStr === '' || isNaN(budget) || budget <= 0) rowError = "Invalid or Missing Budget";
+            else if (!photoCheck.valid) rowError = photoCheck.error;
             else if (seenNames.has(name.toLowerCase())) rowError = `Duplicate Team Name: "${name}"`;
 
             if (rowError) {
                 errors.push({ row: rowNumber, error: rowError, name });
             } else {
                 seenNames.add(name.toLowerCase());
-                rows.push({ rowNumber, name, budget, color, logoText });
+                rows.push({
+                    rowNumber,
+                    name,
+                    budget,
+                    color,
+                    logoText,
+                    ...(photoCheck.value ? { photoUrl: photoCheck.value } : {})
+                });
             }
         }
     }
@@ -120,10 +155,10 @@ export const downloadSampleCSV = (type) => {
     let fileName = '';
 
     if (type === 'players') {
-        content = "Name,Role,Category,Base Price\nPlayer 1,Batsman,Marquee,100\nPlayer 2,Bowler,Set 1,50\nPlayer 3,All Rounder,Set 1,50\nPlayer 4,Wicket Keeper,Set 2,20";
+        content = "Name,Role,Category,Base Price,PhotoUrl\nPlayer 1,Batsman,Marquee,100,\nPlayer 2,Bowler,Set 1,50,\nPlayer 3,All Rounder,Set 1,50,\nPlayer 4,Wicket Keeper,Set 2,20,";
         fileName = "players_sample_template.csv";
     } else {
-        content = "Team Name,Budget,Color,Logo Text\nTeam Alpha,10000,#3B82F6,TA\nTeam Beta,10000,#10B981,TB\nTeam Gamma,10000,#EF4444,TG";
+        content = "Team Name,Budget,Color,Logo Text,PhotoUrl\nTeam Alpha,10000,#3B82F6,TA,\nTeam Beta,10000,#10B981,TB,\nTeam Gamma,10000,#EF4444,TG,";
         fileName = "teams_sample_template.csv";
     }
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { User, Clock } from 'lucide-react';
 import Badge from '@shared/components/Badge';
 import { getContrastColor } from '@domains/teams';
+import PlayerPhoto from '../PlayerPhoto/PlayerPhoto';
 import './CurrentPlayer.css';
 
 export default function CurrentPlayerCard({ currentPlayer, liveState, teams }) {
@@ -14,9 +15,16 @@ export default function CurrentPlayerCard({ currentPlayer, liveState, teams }) {
     return (
         <div className="player-card">
             <div className="player-card__profile">
-                <div className="player-card__avatar">
-                    <User className="w-6 h-6 player-card__avatar-icon" />
-                </div>
+                <PlayerPhoto
+                    player={currentPlayer}
+                    variant="auctioneer"
+                    allowExpand={false}
+                    fallback={
+                        <div className="player-card__avatar">
+                            <User className="w-6 h-6 player-card__avatar-icon" />
+                        </div>
+                    }
+                />
                 <div className="player-card__details">
                     <h1 className="player-card__name">{currentPlayer.name}</h1>
                     <div className="player-card__meta">

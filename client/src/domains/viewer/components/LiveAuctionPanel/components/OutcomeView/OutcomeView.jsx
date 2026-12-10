@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { PlayerSilhouette } from '@domains/players';
-import { getContrastColor } from '@domains/teams';
+import { PlayerSilhouette, PlayerPhoto } from '@domains/players';
 import OutcomeHammerGavel from './OutcomeHammerGavel';
 import OutcomeRubberStamp from './OutcomeRubberStamp';
 import './OutcomeView.css';
@@ -16,8 +15,6 @@ export default function OutcomeView({ currentPlayer, leadingTeam, isSold, format
     const [animationStage, setAnimationStage] = useState(1);
 
     const teamNameFormatted = leadingTeam?.name ? leadingTeam.name.toUpperCase() : 'NO TEAM';
-    const teamColor = leadingTeam?.color || '#ef4444';
-    const leaderContrastColor = getContrastColor(leadingTeam?.color);
 
     // Extract numeric bid value (e.g. ₹230L -> 230)
     const rawPriceStr = formattedPrice ? String(formattedPrice).replace(/[^0-9.]/g, '') : String(currentPlayer?.basePrice || 20);
@@ -66,15 +63,19 @@ export default function OutcomeView({ currentPlayer, leadingTeam, isSold, format
 
                         <div className="live-auction__outcome-avatar-stage">
                             <div className={`live-auction__outcome-avatar-glow ${!isSold ? 'avatar-glow--unsold' : ''}`}></div>
-                            <div className="live-auction__outcome-avatar-ring-outer"></div>
-                            <div className="live-auction__outcome-avatar-ring-inner"></div>
                             <div className="live-auction__outcome-silhouette-wrap">
                                 <PlayerSilhouette role={currentPlayer?.role} />
                             </div>
+                            <div className="live-auction__outcome-portrait-wrap">
+                                <PlayerPhoto
+                                    player={currentPlayer}
+                                    variant="outcome"
+                                    allowExpand={false}
+                                />
+                            </div>
+                            {/* SOLD / UNSOLD STAMP ACROSS LOWER PORTRAIT */}
+                            <OutcomeRubberStamp isSold={isSold} stage={animationStage} />
                         </div>
-
-                        {/* GIANT SOLD / UNSOLD RUBBER STAMP ACROSS PLAYER CARD */}
-                        <OutcomeRubberStamp isSold={isSold} stage={animationStage} />
 
                         <div className="live-auction__outcome-player-bottom">
                             <h1 className="live-auction__outcome-player-name">
@@ -96,16 +97,13 @@ export default function OutcomeView({ currentPlayer, leadingTeam, isSold, format
                             
                             {isSold && leadingTeam ? (
                                 <div className="live-auction__outcome-team-pill">
-                                    {leadingTeam.logo ? (
-                                        <img src={leadingTeam.logo} alt={leadingTeam.name} className="live-auction__outcome-team-logo" />
-                                    ) : (
-                                        <div 
-                                            className="live-auction__outcome-team-avatar"
-                                            style={{ backgroundColor: teamColor, color: leaderContrastColor }}
-                                        >
-                                            {leadingTeam.name ? leadingTeam.name.charAt(0).toUpperCase() : 'T'}
-                                        </div>
-                                    )}
+                                    <PlayerPhoto
+                                        photoUrl={leadingTeam.photoUrl || ''}
+                                        playerName={leadingTeam.name}
+                                        variant="outcome-team"
+                                        allowExpand={false}
+                                    />
+                                    <div className="live-auction__outcome-team-divider" aria-hidden="true" />
                                     <span className="live-auction__outcome-team-name">{teamNameFormatted}</span>
                                 </div>
                             ) : (
@@ -153,24 +151,47 @@ export default function OutcomeView({ currentPlayer, leadingTeam, isSold, format
                         <PlayerSilhouette role={currentPlayer?.role} />
                     </div>
 
+                    {/* Mobile Player Portrait with Bottom Status Capsule */}
+                    <div className="mobile-card__portrait-stage">
+                        <PlayerPhoto
+                            player={currentPlayer}
+                            variant="outcome-mobile"
+                            allowExpand={false}
+                        />
+                        <div className={`mobile-card__status-capsule ${isSold ? 'status-capsule--sold' : 'status-capsule--unsold'}`}>
+                            <span>{isSold ? 'SOLD' : 'UNSOLD'}</span>
+                        </div>
+                    </div>
+
                     {/* Player Name */}
                     <h1 className="mobile-card__player-name">
                         {currentPlayer?.name || 'I DURGA RAO'}
                     </h1>
 
-                    {/* Team Divider: —— TEAM TIRUMULA —— */}
-                    <div className="mobile-card__team-divider">
-                        <span className="mobile-card__team-line"></span>
-                        <span className="mobile-card__team-title">{teamNameFormatted}</span>
-                        <span className="mobile-card__team-line"></span>
-                    </div>
-
-                    {/* Status Capsule: SOLD / UNSOLD */}
-                    <div className={`mobile-card__status-capsule ${isSold ? 'status-capsule--sold' : 'status-capsule--unsold'}`}>
-                        <span>{isSold ? 'SOLD' : 'UNSOLD'}</span>
-                    </div>
+                    {/* Team Divider & Optional Captain Portrait */}
+                    {isSold && leadingTeam ? (
+                        <div className="mobile-card__team-badge">
+                            <PlayerPhoto
+                                photoUrl={leadingTeam.photoUrl || ''}
+                                playerName={leadingTeam.name}
+                                variant="outcome-team-mobile"
+                                allowExpand={false}
+                            />
+                            <div className="mobile-card__team-badge-divider" aria-hidden="true" />
+                            <span className="mobile-card__team-title">{teamNameFormatted}</span>
+                        </div>
+                    ) : (
+                        <div className="mobile-card__team-divider">
+                            <span className="mobile-card__team-line"></span>
+                            <span className="mobile-card__team-title">{teamNameFormatted}</span>
+                            <span className="mobile-card__team-line"></span>
+                        </div>
+                    )}
 
                     {/* 3D Platform Arena with 3D Number standing ON the Base + Gavel */}
+                    <div className={`mobile-card__sold-for-label ${!isSold ? 'live-auction__outcome-sold-for-title--unsold' : ''}`}>
+                        {isSold ? 'SOLD FOR' : 'FINAL STATUS'}
+                    </div>
                     <div className="mobile-card__podium-wrap">
                         <OutcomeHammerGavel
                             stage={animationStage}

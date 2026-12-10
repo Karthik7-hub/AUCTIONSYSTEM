@@ -6,6 +6,7 @@ const PlayerSchema = new mongoose.Schema({
     role: { type: String, required: true },
     category: { type: String, required: true },
     basePrice: { type: Number, required: true, min: [0, 'Base price cannot be negative'] },
+    photoUrl: { type: String, default: '' },
     order: Number,
     isSold: { type: Boolean, default: false },
     isUnsold: { type: Boolean, default: false },

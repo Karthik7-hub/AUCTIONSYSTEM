@@ -2,9 +2,10 @@ import React from 'react';
 import { Trash2 } from 'lucide-react';
 import Button from '@shared/components/Button';
 import Input from '@shared/components/Input';
+import { PlayerPhotoInput } from '@domains/players';
 
 /**
- * TeamEditForm - Form for editing team details (name, logoText, purse, color)
+ * TeamEditForm - Form for editing team details (name, logoText, purse, color, captain photoUrl)
  */
 export default function TeamEditForm({
     editTeamData,
@@ -51,6 +52,13 @@ export default function TeamEditForm({
                     </div>
                 </div>
             </div>
+
+            <PlayerPhotoInput
+                label="Captain Photo URL (Optional)"
+                value={editTeamData.photoUrl || ''}
+                onChange={val => setEditTeamData({ ...editTeamData, photoUrl: val })}
+                playerName={editTeamData.name || 'Captain'}
+            />
             
             <div className="team-edit-modal__form-actions">
                 {onDelete && (

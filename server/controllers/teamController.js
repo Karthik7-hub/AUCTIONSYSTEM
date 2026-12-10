@@ -3,10 +3,11 @@ const Player = require('../models/Player');
 const Auction = require('../models/Auction');
 const AuctionEngine = require('../services/AuctionEngine');
 const { isAuthorizedForAuction } = require('../middleware/auth');
+const { sanitizePhotoUrl } = require('../utils/photoUrl');
 
 const createTeam = async (req, res) => {
     try {
-        let { auctionId, name, budget, color, logoText } = req.body;
+        let { auctionId, name, budget, color, logoText, photoUrl } = req.body;
         if (!name || !String(name).trim()) {
             return res.status(400).json({ error: "Team name is required" });
         }
@@ -26,6 +27,8 @@ const createTeam = async (req, res) => {
             return res.status(403).json({ error: "Forbidden: You are not authorized for this tournament" });
         }
 
+        const cleanPhotoUrl = photoUrl !== undefined ? sanitizePhotoUrl(photoUrl) : '';
+
         const team = new Team({
             auctionId,
             name: String(name).trim(),
@@ -33,6 +36,7 @@ const createTeam = async (req, res) => {
             spent: 0,
             color: color || '#3b82f6',
             logoText: logoText || '',
+            photoUrl: cleanPhotoUrl,
             players: []
         });
         await team.save();
@@ -44,7 +48,7 @@ const createTeam = async (req, res) => {
         emit(auctionId.toString(), 'team_updated', { team });
         res.status(201).json(team);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(err.status || 500).json({ error: err.message });
     }
 };
 
@@ -86,6 +90,16 @@ const bulkCreateTeams = async (req, res) => {
                 return;
             }
 
+            let cleanPhotoUrl = '';
+            if (item.photoUrl !== undefined && String(item.photoUrl).trim() !== '') {
+                try {
+                    cleanPhotoUrl = sanitizePhotoUrl(item.photoUrl);
+                } catch (photoErr) {
+                    errors.push({ row: rowNumber, error: photoErr.message });
+                    return;
+                }
+            }
+
             if (existingNames.has(name.toLowerCase())) {
                 errors.push({ row: rowNumber, error: `Duplicate team name: "${name}"` });
                 return;
@@ -99,6 +113,7 @@ const bulkCreateTeams = async (req, res) => {
                 spent: 0,
                 color: item.color || '#3b82f6',
                 logoText: item.logoText || '',
+                photoUrl: cleanPhotoUrl,
                 players: []
             });
         });
@@ -145,6 +160,7 @@ const updateTeam = async (req, res) => {
         }
         if (req.body.color !== undefined) updatePayload.color = req.body.color;
         if (req.body.logoText !== undefined) updatePayload.logoText = req.body.logoText;
+        if (req.body.photoUrl !== undefined) updatePayload.photoUrl = sanitizePhotoUrl(req.body.photoUrl);
 
         const team = await Team.findByIdAndUpdate(req.params.id, updatePayload, { new: true });
         if (!team) return res.status(404).json({ error: "Team not found" });
@@ -156,7 +172,7 @@ const updateTeam = async (req, res) => {
         emit(team.auctionId.toString(), 'team_updated', { team });
         res.json(team);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(err.status || 500).json({ error: err.message });
     }
 };
 

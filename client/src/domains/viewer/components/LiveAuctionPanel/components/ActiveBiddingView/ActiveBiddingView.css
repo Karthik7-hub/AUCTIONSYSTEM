@@ -5,10 +5,10 @@
 /* Desktop Two-Column Layout */
 .live-auction__desktop-view {
   display: grid;
-  grid-template-columns: 380px 1fr;
-  gap: 2.5rem;
+  grid-template-columns: minmax(450px, 530px) 1fr;
+  gap: 2rem;
   width: 100%;
-  max-width: 80rem;
+  max-width: 86rem;
   margin: 0 auto;
   align-items: start;
   padding: 1.25rem 1.5rem;
@@ -16,6 +16,13 @@
   height: calc(100vh - 64px);
   max-height: calc(100vh - 64px);
   overflow: hidden;
+}
+
+@media (max-width: 1180px) {
+  .live-auction__desktop-view {
+    grid-template-columns: minmax(380px, 430px) 1fr;
+    gap: 1.5rem;
+  }
 }
 
 .live-auction__column-left {
@@ -116,6 +123,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 0.75rem;
   position: relative;
   z-index: 2;
   width: 100%;
@@ -127,19 +135,19 @@
   align-items: flex-start;
   flex: 1;
   min-width: 0;
-  padding-right: 0.75rem;
   position: relative;
   z-index: 2;
 }
 
 .live-auction__unified-silhouette {
   position: absolute;
-  top: 0.35rem;
-  right: 0.35rem;
-  width: 125px;
-  height: 145px;
+  top: 0.5rem;
+  left: 50%;
+  transform: translateX(-45%);
+  width: 165px;
+  height: 205px;
   pointer-events: none;
-  opacity: 0.16;
+  opacity: 0.14;
   color: #93c5fd;
   display: flex;
   justify-content: center;
@@ -156,19 +164,19 @@
 
 .live-auction__unified-divider {
   border-top: 1px solid rgba(255, 255, 255, 0.06);
-  margin: 1rem 0;
+  margin: 0.85rem 0;
   position: relative;
   z-index: 2;
 }
 
 .live-auction__unified-pricing {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 0.4rem 0.85rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 0.4rem 0.75rem;
   align-items: end;
   position: relative;
   z-index: 2;
-  margin-top: 0.25rem;
+  margin-top: 0.15rem;
   width: 100%;
 }
 
@@ -176,6 +184,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .live-auction__unified-bid {
@@ -183,17 +192,19 @@
   flex-direction: column;
   gap: 2px;
   align-items: flex-start;
+  min-width: 0;
 }
 
 .live-auction__unified-card .live-auction__player-title {
-  font-size: 2.15rem;
+  font-size: clamp(1.5rem, 6.2vw, 2.05rem);
   font-weight: 900;
   color: #ffffff;
-  line-height: 1.1;
-  margin: 0.3rem 0 0.2rem 0;
+  line-height: 1.12;
+  margin: 0.25rem 0 0.2rem 0;
   letter-spacing: -0.02em;
+  overflow-wrap: break-word;
   word-break: break-word;
-  max-width: 250px;
+  max-width: 100%;
 }
 
 .live-auction__unified-card .live-auction__role-subtitle {
@@ -221,12 +232,13 @@
 }
 
 .live-auction__unified-card .live-auction__current-bid-row {
-  font-size: 3.6rem;
+  font-size: clamp(1.9rem, 9.5vw, 3.25rem);
   font-weight: 900;
   color: #ffffff;
   line-height: 1;
   display: flex;
   align-items: baseline;
+  white-space: nowrap;
 }
 
 .live-auction__unified-card .live-auction__current-bid-curr {

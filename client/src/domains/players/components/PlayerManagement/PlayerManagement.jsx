@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { createPlayer, deletePlayer, updatePlayer } from '@domains/players';
+import { createPlayer, deletePlayer, updatePlayer, isBase64ImageUrl } from '@domains/players';
 import PlayerFormSidebar from './components/PlayerFormSidebar/PlayerFormSidebar';
 import PlayerDataTable from './components/PlayerDataTable/PlayerDataTable';
 import PlayerAddEditModal from './components/PlayerModal/PlayerAddEditModal';
@@ -27,7 +27,7 @@ export default function PlayerManagement({
 
     // Local Form States
     const [newPlayer, setNewPlayer] = useState({
-        name: '', role: roles[0] || 'Batsman', category: categories[0] || 'Marquee', basePrice: 20
+        name: '', role: roles[0] || 'Batsman', category: categories[0] || 'Marquee', basePrice: 20, photoUrl: ''
     });
     const [editingPlayer, setEditingPlayer] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
@@ -40,6 +40,11 @@ export default function PlayerManagement({
             setIsSaving(false);
             return;
         }
+        if (isBase64ImageUrl(target.photoUrl)) {
+            showAlert?.("Invalid Photo URL", "Base64 images are not supported. Please provide a Google Drive link or image URL.", "warning");
+            setIsSaving(false);
+            return;
+        }
 
         if (editingPlayer) {
             if (!editingPlayer.name) {
@@ -47,7 +52,10 @@ export default function PlayerManagement({
                 return;
             }
             try {
-                await updatePlayer(editingPlayer._id, editingPlayer);
+                await updatePlayer(editingPlayer._id, {
+                    ...editingPlayer,
+                    photoUrl: String(editingPlayer.photoUrl ?? '').trim()
+                });
                 setEditingPlayer(null);
                 setIsAddPlayerOpen(false);
                 if (onRefresh) onRefresh();
@@ -69,8 +77,14 @@ export default function PlayerManagement({
                 return;
             }
             try {
-                await createPlayer({ ...newPlayer, auctionId: targetAuctionId });
-                setNewPlayer({ ...newPlayer, name: '', basePrice: 20 });
+                const { photoUrl, ...playerFields } = newPlayer;
+                const payload = {
+                    ...playerFields,
+                    auctionId: targetAuctionId,
+                    ...(photoUrl?.trim() ? { photoUrl: photoUrl.trim() } : {})
+                };
+                await createPlayer(payload);
+                setNewPlayer({ ...newPlayer, name: '', basePrice: 20, photoUrl: '' });
                 setIsAddPlayerOpen(false);
                 if (onRefresh) onRefresh();
             } catch (error) {
@@ -102,19 +116,15 @@ export default function PlayerManagement({
 
     return (
         <div className="animate-fade-in players-setup">
-            {/* 1. Left Sticky Management Sidebar (Desktop) */}
+            {/* 1. Left Sticky Add Player Sidebar (Desktop) */}
             <PlayerFormSidebar 
                 isCompleted={isCompleted}
-                editingPlayer={editingPlayer}
-                setEditingPlayer={setEditingPlayer}
                 newPlayer={newPlayer}
                 setNewPlayer={setNewPlayer}
                 roles={roles}
                 categories={categories}
                 handleSavePlayer={handleSavePlayer}
                 isSaving={isSaving}
-                onOpenImport={onOpenImport}
-                theme={theme}
             />
 
             {/* 2. Right Primary Content Area (List + Table) */}
@@ -125,17 +135,13 @@ export default function PlayerManagement({
                 setFilterCategory={setFilterCategory}
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
-                editingPlayer={editingPlayer}
                 setEditingPlayer={setEditingPlayer}
                 setIsAddPlayerOpen={setIsAddPlayerOpen}
                 handleDeletePlayerLocal={handleDeletePlayerLocal}
                 isCompleted={isCompleted}
-                onOpenImport={onOpenImport}
-                theme={theme}
-                showAlert={showAlert}
             />
 
-            {/* 3. Mobile Bottom Sheet Modal (Add & Edit) */}
+            {/* 3. Shared Modal Popup (Edit on Desktop & Mobile, Add on Mobile) */}
             <PlayerAddEditModal 
                 isOpen={isAddPlayerOpen}
                 onClose={() => { setIsAddPlayerOpen(false); setEditingPlayer(null); }}

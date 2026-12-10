@@ -100,7 +100,8 @@ export default function TeamDetailModal({
                                                     name: activeTeam.name,
                                                     budget: activeTeam.budget,
                                                     color: activeTeam.color,
-                                                    logoText: activeTeam.logoText || ''
+                                                    logoText: activeTeam.logoText || '',
+                                                    photoUrl: activeTeam.photoUrl || ''
                                                 });
                                                 setIsEditingSelectedTeam(true);
                                             }}

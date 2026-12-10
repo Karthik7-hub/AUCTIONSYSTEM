@@ -1,18 +1,21 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { createTeam, deleteTeam, updateTeam, bulkImportTeams } from '@domains/teams';
-import { bulkImportPlayers } from '@domains/players';
+import { bulkImportPlayers, isBase64ImageUrl } from '@domains/players';
 import { parseAndValidateCSV } from '@domains/auction';
 import { clearTokens } from '@domains/authentication';
 import { localStore, STORAGE_KEYS } from '@services/storage';
 import { copyToClipboard } from '@shared/utils/clipboard';
 import { useTournamentMetrics } from './useTournamentMetrics';
 
+const VALID_SETUP_TABS = new Set(['overview', 'teams', 'players', 'settings']);
+
 /**
  * Custom hook orchestrating Tournament Setup workspace state, theme, team CRUD, and metrics
  */
 export default function useTournamentSetup({ data, auctionId, onRefresh, config, onLogout, showConfirm, showAlert }) {
     const navigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
     const [theme, setTheme] = useState(() => localStore.get(STORAGE_KEYS.THEME, 'light'));
 
     const toggleTheme = () => {
@@ -26,7 +29,14 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
     const roles = config?.roles?.length ? config.roles : ['Batsman', 'Bowler', 'All Rounder', 'Wicket Keeper'];
 
     const [auctionName, setAuctionName] = useState('Tournament');
-    const [activeTab, setActiveTab] = useState('overview');
+    const rawTab = searchParams.get('tab');
+    const activeTab = VALID_SETUP_TABS.has(rawTab) ? rawTab : 'overview';
+    const setActiveTab = (nextTab) => {
+        const targetTab = VALID_SETUP_TABS.has(nextTab) ? nextTab : 'overview';
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.set('tab', targetTab);
+        setSearchParams(nextParams, { replace: true });
+    };
     const [isCopied, setIsCopied] = useState(false);
 
     // CSV Bulk Import State
@@ -42,10 +52,10 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
 
     // Teams Form State
     const [isAddingTeam, setIsAddingTeam] = useState(false);
-    const [newTeam, setNewTeam] = useState({ name: '', budget: 1000, color: '#3B82F6', logoText: '' });
+    const [newTeam, setNewTeam] = useState({ name: '', budget: 1000, color: '#3B82F6', logoText: '', photoUrl: '' });
     const [selectedTeam, setSelectedTeam] = useState(null);
     const [isEditingSelectedTeam, setIsEditingSelectedTeam] = useState(false);
-    const [editTeamData, setEditTeamData] = useState({ name: '', budget: 1000, color: '#3B82F6', logoText: '' });
+    const [editTeamData, setEditTeamData] = useState({ name: '', budget: 1000, color: '#3B82F6', logoText: '', photoUrl: '' });
     const deletingTeamIdsRef = useRef(new Set());
 
     useEffect(() => {
@@ -88,9 +98,14 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
     const handleCreateTeam = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
         if (!newTeam.name.trim()) return;
+        if (isBase64ImageUrl(newTeam.photoUrl)) {
+            showAlert('Invalid Captain Photo URL', 'Base64 images are not supported. Please provide a Google Drive link or image URL.', 'warning');
+            return;
+        }
         try {
-            await createTeam({ ...newTeam, auctionId: canonicalAuctionId });
-            setNewTeam({ name: '', budget: 1000, color: '#3B82F6', logoText: '' });
+            const trimmedPhotoUrl = String(newTeam.photoUrl ?? '').trim();
+            await createTeam({ ...newTeam, photoUrl: trimmedPhotoUrl, auctionId: canonicalAuctionId });
+            setNewTeam({ name: '', budget: 1000, color: '#3B82F6', logoText: '', photoUrl: '' });
             setIsAddingTeam(false);
             if (onRefresh) onRefresh();
         } catch (err) {
@@ -101,9 +116,17 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
     const handleUpdateTeam = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
         if (!editTeamData.name.trim() || !selectedTeam) return;
+        if (isBase64ImageUrl(editTeamData.photoUrl)) {
+            showAlert('Invalid Captain Photo URL', 'Base64 images are not supported. Please provide a Google Drive link or image URL.', 'warning');
+            return;
+        }
         try {
-            await updateTeam(selectedTeam._id, editTeamData);
-            setSelectedTeam(prev => prev ? { ...prev, ...editTeamData } : null);
+            const payload = {
+                ...editTeamData,
+                photoUrl: String(editTeamData.photoUrl ?? '').trim()
+            };
+            await updateTeam(selectedTeam._id, payload);
+            setSelectedTeam(prev => prev ? { ...prev, ...payload } : null);
             setIsEditingSelectedTeam(false);
             if (onRefresh) onRefresh();
         } catch (err) {
@@ -156,18 +179,22 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
 
     const handleCSVFileChange = (e) => {
         const file = e.target.files?.[0];
+        e.target.value = '';
         if (!file) return;
 
         const reader = new FileReader();
         reader.onload = (evt) => {
             const text = evt.target.result;
-            const { parsedRows, validationErrors } = parseAndValidateCSV(text, csvModal.type);
-            setCsvModal(prev => ({
-                ...prev,
-                fileName: file.name,
-                parsedRows: parsedRows || [],
-                validationErrors: validationErrors || []
-            }));
+            setCsvModal(prev => {
+                const { parsedRows, validationErrors } = parseAndValidateCSV(text, prev.type);
+                return {
+                    ...prev,
+                    fileName: file.name,
+                    parsedRows: parsedRows || [],
+                    validationErrors: validationErrors || [],
+                    importSummary: null
+                };
+            });
         };
         reader.readAsText(file);
     };
@@ -186,12 +213,12 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
             setCsvModal(prev => ({
                 ...prev,
                 isUploading: false,
-                importSummary: result.data || { count: csvModal.parsedRows.length }
+                importSummary: result.data || { importedCount: csvModal.parsedRows.length, failedCount: 0, errors: [] }
             }));
             if (onRefresh) onRefresh();
         } catch (err) {
             setCsvModal(prev => ({ ...prev, isUploading: false }));
-            showAlert('Import Error', err.response?.data?.message || 'Failed to import CSV data.', 'danger');
+            showAlert('Import Error', err.response?.data?.error || err.response?.data?.message || 'Failed to import CSV data.', 'danger');
         }
     };
 

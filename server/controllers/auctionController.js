@@ -114,7 +114,11 @@ const updateAuction = async (req, res) => {
         const allowedFields = ['name', 'status', 'isActive', 'categories', 'roles', 'isStrictRandom', 'date'];
         allowedFields.forEach(field => {
             if (req.body[field] !== undefined) {
-                auction[field] = req.body[field];
+                if ((field === 'categories' || field === 'roles') && Array.isArray(req.body[field])) {
+                    auction[field] = req.body[field].map(s => String(s).trim()).filter(Boolean);
+                } else {
+                    auction[field] = req.body[field];
+                }
             }
         });
 
@@ -127,6 +131,17 @@ const updateAuction = async (req, res) => {
 
         const result = auction.toObject();
         delete result.accessCode;
+
+        const emit = req.emitToAuction || (req.io ? (id, ev, d) => req.io.to(id).emit(ev, d) : null);
+        if (emit) {
+            emit(auctionId.toString(), 'data_refreshed', {
+                config: result,
+                roles: result.roles,
+                categories: result.categories,
+                updatedAt: Date.now()
+            });
+        }
+
         res.json({ success: true, auction: result });
     } catch (err) {
         res.status(500).json({ error: err.message });

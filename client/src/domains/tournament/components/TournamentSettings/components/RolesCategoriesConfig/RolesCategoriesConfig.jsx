@@ -1,11 +1,11 @@
-import React from 'react';
-import { Plus, X, Save } from 'lucide-react';
+import React, { useState } from 'react';
+import { Plus, X, Save, ChevronLeft, ChevronRight } from 'lucide-react';
 import Input from '@shared/components/Input';
 import Button from '@shared/components/Button';
 import './RolesCategoriesConfig.css';
 
 /**
- * RolesCategoriesConfig - Editor for customizable player roles and set categories
+ * RolesCategoriesConfig - Editor for customizable player roles and ordered set categories
  */
 export default function RolesCategoriesConfig({
     localRoles,
@@ -18,9 +18,13 @@ export default function RolesCategoriesConfig({
     setNewCategoryText,
     handleAddCategory,
     handleRemoveCategory,
+    handleMoveCategory,
+    handleReorderCategory,
     handleSaveConfigurations,
     isSavingConfig
 }) {
+    const [draggedCategoryIdx, setDraggedCategoryIdx] = useState(null);
+
     return (
         <div className="settings-card">
             <h3 className="settings-card__title">Tournament Configurations</h3>
@@ -60,18 +64,59 @@ export default function RolesCategoriesConfig({
 
             <div className="settings-section">
                 <label className="settings-label">Player Sets / Categories</label>
+                <p className="settings-section__hint">
+                    Order sets the live auction progression. Use arrows or drag, then click Save Configurations.
+                </p>
                 <div className="settings-tags-list">
-                    {localCategories.map(cat => (
-                        <span key={cat} className="settings-tag">
-                            {cat}
-                            <button 
-                                type="button" 
-                                onClick={() => handleRemoveCategory(cat)} 
-                                className="settings-tag__remove"
-                                title={`Remove ${cat}`}
-                            >
-                                <X className="w-3.5 h-3.5" />
-                            </button>
+                    {localCategories.map((cat, idx) => (
+                        <span
+                            key={cat}
+                            draggable
+                            onDragStart={() => setDraggedCategoryIdx(idx)}
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={(e) => {
+                                e.preventDefault();
+                                if (draggedCategoryIdx !== null && draggedCategoryIdx !== idx) {
+                                    handleReorderCategory(draggedCategoryIdx, idx);
+                                }
+                                setDraggedCategoryIdx(null);
+                            }}
+                            onDragEnd={() => setDraggedCategoryIdx(null)}
+                            className={`settings-tag settings-tag--draggable ${draggedCategoryIdx === idx ? 'settings-tag--dragging' : ''}`.trim()}
+                        >
+                            <span className="settings-tag__order">{idx + 1}</span>
+                            <span>{cat}</span>
+                            <span className="settings-tag__actions">
+                                <button
+                                    type="button"
+                                    onClick={() => handleMoveCategory(idx, -1)}
+                                    disabled={idx === 0}
+                                    className="settings-tag__move"
+                                    title={`Move ${cat} earlier`}
+                                    aria-label={`Move ${cat} earlier`}
+                                >
+                                    <ChevronLeft className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => handleMoveCategory(idx, 1)}
+                                    disabled={idx === localCategories.length - 1}
+                                    className="settings-tag__move"
+                                    title={`Move ${cat} later`}
+                                    aria-label={`Move ${cat} later`}
+                                >
+                                    <ChevronRight className="w-3.5 h-3.5" />
+                                </button>
+                                <button 
+                                    type="button" 
+                                    onClick={() => handleRemoveCategory(cat)} 
+                                    className="settings-tag__remove"
+                                    title={`Remove ${cat}`}
+                                    aria-label={`Remove ${cat}`}
+                                >
+                                    <X className="w-3.5 h-3.5" />
+                                </button>
+                            </span>
                         </span>
                     ))}
                 </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
+import { warmPhotoCache } from '@domains/players';
 import OutcomeView from './components/OutcomeView/OutcomeView';
 import ActiveBiddingView from './components/ActiveBiddingView/ActiveBiddingView';
 import { PausedOverlay, IdleWaitingOverlay } from './components/StateOverlays/StateOverlays';
@@ -18,6 +19,14 @@ const OUTCOME_EXPIRY_MS = 5 * 60 * 1000; // At most 5 minutes
 export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data }) {
     const playersList = data?.players || [];
     const teamsList = data?.teams || [];
+
+    // Pre-warm and timed-cache team captain photographs for instant switching during live bidding
+    useEffect(() => {
+        const captainUrls = teamsList.map((t) => t?.photoUrl).filter(Boolean);
+        if (captainUrls.length > 0) {
+            warmPhotoCache(captainUrls);
+        }
+    }, [teamsList]);
 
     const getPlayer = (id) => {
         if (!id) return null;

@@ -205,16 +205,11 @@ export default function TournamentSetupWorkspace({ data, auctionId, onRefresh, c
 
             <CsvImportModal
                 isOpen={csvModal.isOpen}
-                onClose={() => setCsvModal({ ...csvModal, isOpen: false })}
-                type={csvModal.type}
-                theme={theme}
-                roles={roles}
-                categories={categories}
+                onClose={() => setCsvModal(prev => ({ ...prev, isOpen: false }))}
+                csvModal={csvModal}
                 onFileChange={handleCSVFileChange}
-                onImport={executeBulkImport}
-                parsedData={csvModal.parsedData}
-                isProcessing={csvModal.isProcessing}
-                fileInputRef={csvModal.fileInputRef}
+                onExecuteImport={executeBulkImport}
+                theme={theme}
             />
         </div>
     );

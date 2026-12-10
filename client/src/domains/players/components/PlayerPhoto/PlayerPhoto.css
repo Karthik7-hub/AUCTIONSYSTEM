@@ -1,0 +1,346 @@
+/* ============================================
+   PLAYER PHOTOGRAPH & EXPAND PREVIEW STYLES
+   ============================================ */
+
+.player-photo {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.72);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.player-photo--desktop {
+  width: 220px;
+  height: 275px;
+  border-radius: 1.15rem;
+}
+
+@media (max-width: 1180px) {
+  .player-photo--desktop {
+    width: 175px;
+    height: 220px;
+  }
+}
+
+.player-photo--mobile {
+  width: 102px;
+  height: 126px;
+  border-radius: 0.9rem;
+}
+
+.player-photo--leader {
+  width: 96px;
+  height: 112px;
+  border-radius: 0.95rem;
+}
+
+.player-photo--leader-mobile {
+  width: 54px;
+  height: 64px;
+  border-radius: 0.7rem;
+}
+
+.player-photo--outcome {
+  width: 230px;
+  height: 272px;
+  border-radius: 1.25rem;
+}
+
+@media (max-width: 1180px) {
+  .player-photo--outcome {
+    width: 195px;
+    height: 230px;
+  }
+}
+
+.player-photo--outcome-team {
+  width: 102px;
+  height: 110px;
+  border-radius: 0.95rem;
+}
+
+.player-photo--outcome-mobile {
+  width: 164px;
+  height: 196px;
+  border-radius: 1.15rem;
+}
+
+.player-photo--outcome-team-mobile {
+  width: 62px;
+  height: 70px;
+  border-radius: 0.75rem;
+}
+
+.player-photo--auctioneer {
+  width: 56px;
+  height: 68px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.player-photo--thumb {
+  width: 44px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+}
+
+.player-photo__trigger {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.player-photo__trigger--static {
+  cursor: default;
+}
+
+.player-photo--placeholder {
+  background: rgba(15, 23, 42, 0.56);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.player-photo__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(148, 163, 184, 0.55);
+}
+
+.player-photo__placeholder-icon {
+  width: 60px;
+  height: 60px;
+}
+
+.player-photo--mobile .player-photo__placeholder-icon {
+  width: 44px;
+  height: 44px;
+}
+
+.player-photo--leader .player-photo__placeholder-icon {
+  width: 46px;
+  height: 46px;
+}
+
+.player-photo--leader-mobile .player-photo__placeholder-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.player-photo--outcome .player-photo__placeholder-icon {
+  width: 72px;
+  height: 72px;
+}
+
+.player-photo--outcome-team .player-photo__placeholder-icon {
+  width: 44px;
+  height: 44px;
+}
+
+.player-photo--outcome-mobile .player-photo__placeholder-icon {
+  width: 60px;
+  height: 60px;
+}
+
+.player-photo--outcome-team-mobile .player-photo__placeholder-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.player-photo__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.player-photo__trigger:hover .player-photo__img {
+  transform: scale(1.03);
+}
+
+.player-photo__expand-btn {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(9, 11, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.player-photo__trigger:hover .player-photo__expand-btn {
+  background: var(--accent, #2563eb);
+  transform: scale(1.06);
+}
+
+.player-photo__expand-icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* Modal Uncropped Preview */
+.player-photo__modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.player-photo__modal-frame {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  padding: var(--sp-2);
+}
+
+.player-photo__modal-img {
+  max-width: 100%;
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  display: block;
+}
+
+.player-photo__modal-meta {
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Add/Edit Photo Form Field */
+.player-photo-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1-5);
+}
+
+.player-photo-input__label {
+  display: block;
+  font-size: var(--text-micro);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.player-photo-input__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.player-photo-input__field {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-secondary);
+}
+
+.player-photo-input__clear-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--danger);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.player-photo-input__clear-btn:hover {
+  background: var(--danger-muted);
+}
+
+.player-photo-input__preview-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: 2px;
+}
+
+.player-photo-input__thumb {
+  width: 40px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  object-position: top center;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg-elevated);
+}
+
+.player-photo-input__thumb--broken {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.player-photo-input__hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.player-photo-input__error {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--danger);
+}
+
+@media (max-width: 380px) {
+  .player-photo--mobile {
+    width: 88px;
+    height: 108px;
+  }
+
+  .player-photo--leader-mobile {
+    width: 46px;
+    height: 56px;
+  }
+
+  .player-photo--outcome-mobile {
+    width: 146px;
+    height: 174px;
+  }
+
+  .player-photo--outcome-team-mobile {
+    width: 54px;
+    height: 62px;
+  }
+}

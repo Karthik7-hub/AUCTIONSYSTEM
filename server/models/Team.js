@@ -7,6 +7,7 @@ const TeamSchema = new mongoose.Schema({
     spent: { type: Number, default: 0 },
     color: String,
     logoText: { type: String, default: '' },
+    photoUrl: { type: String, default: '' },
     players: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Player' }]
 }, { timestamps: true });
 

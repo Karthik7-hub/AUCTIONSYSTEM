@@ -1,9 +1,7 @@
 import React from 'react';
-import { TrendingUp } from 'lucide-react';
-import { PlayerSilhouette } from '@domains/players';
-import { getContrastColor } from '@domains/teams';
+import { PlayerSilhouette, PlayerPhoto } from '@domains/players';
 import PlayerHeroCard from './PlayerHeroCard';
-import BidStatusTicker from './BidStatusTicker';
+import BidStatusTicker, { LeaderStatusCard } from './BidStatusTicker';
 import RoundHistoryList from './RoundHistoryList';
 import './ActiveBiddingView.css';
 
@@ -11,8 +9,6 @@ import './ActiveBiddingView.css';
  * ActiveBiddingView - Handles both PC 2-column layout and Mobile unified glass card during active bidding
  */
 export default function ActiveBiddingView({ currentPlayer, leadingTeam, liveState, getTeam }) {
-    const leaderContrastColor = getContrastColor(leadingTeam?.color);
-
     return (
         <div className="live-auction__wrapper">
             {/* 1. DESKTOP VIEW */}
@@ -54,7 +50,7 @@ export default function ActiveBiddingView({ currentPlayer, leadingTeam, liveStat
                     <div className="live-auction__unified-silhouette">
                         <PlayerSilhouette role={currentPlayer.role} />
                     </div>
-                    {/* Top: Player Info */}
+                    {/* Top: Player Info & Foreground Photo */}
                     <div className="live-auction__unified-top">
                         <div className="live-auction__unified-info">
                             <span className="live-auction__category-badge">{currentPlayer.category}</span>
@@ -62,54 +58,44 @@ export default function ActiveBiddingView({ currentPlayer, leadingTeam, liveStat
                             <div className="live-auction__role-subtitle">
                                 {currentPlayer.role}
                             </div>
+                        </div>
 
-                            {/* Pricing Section — directly below role */}
-                            <div className="live-auction__unified-pricing">
-                                {/* Left Side: Base Price */}
-                                <div className="live-auction__unified-base">
-                                    <div className="live-auction__base-label">BASE PRICE</div>
-                                    <div className="font-mono live-auction__base-val">₹{currentPlayer.basePrice}L</div>
-                                </div>
+                        <PlayerPhoto player={currentPlayer} variant="mobile" />
+                    </div>
 
-                                {/* Right Side: Current Bid + Live Badge */}
-                                <div className="live-auction__unified-bid">
-                                    <div className="live-auction__indicator-row">
-                                        <span className="live-auction__indicator-glow">
-                                            <span className="live-auction__indicator-ping"></span>
-                                            <span className="live-auction__indicator-dot"></span>
-                                        </span>
-                                        <span className="live-auction__bids-label">LIVE BIDDING</span>
-                                    </div>
-                                    <div className="font-mono live-auction__current-bid-row">
-                                        <span className="live-auction__current-bid-curr">₹</span>
-                                        {liveState.currentBid}
-                                        <span className="live-auction__current-bid-unit">L</span>
-                                    </div>
-                                </div>
+                    <div className="live-auction__unified-divider" />
+
+                    {/* Pricing Section — directly below header & photo */}
+                    <div className="live-auction__unified-pricing">
+                        {/* Left Side: Base Price */}
+                        <div className="live-auction__unified-base">
+                            <div className="live-auction__base-label">BASE PRICE</div>
+                            <div className="font-mono live-auction__base-val">₹{currentPlayer.basePrice}L</div>
+                        </div>
+
+                        {/* Right Side: Current Bid + Live Badge */}
+                        <div className="live-auction__unified-bid">
+                            <div className="live-auction__indicator-row">
+                                <span className="live-auction__indicator-glow">
+                                    <span className="live-auction__indicator-ping"></span>
+                                    <span className="live-auction__indicator-dot"></span>
+                                </span>
+                                <span className="live-auction__bids-label">LIVE BIDDING</span>
+                            </div>
+                            <div className="font-mono live-auction__current-bid-row">
+                                <span className="live-auction__current-bid-curr">₹</span>
+                                {liveState.currentBid}
+                                <span className="live-auction__current-bid-unit">L</span>
                             </div>
                         </div>
                     </div>
 
                     {/* Bottom: Current Leader Pill */}
                     <div className="live-auction__unified-leader">
-                        {leadingTeam ? (
-                            <div className="live-auction__leader-card">
-                                <div className="live-auction__leader-card-left">
-                                    <div className="live-auction__leader-avatar" style={{ backgroundColor: leadingTeam.color, color: leaderContrastColor }}>
-                                        {leadingTeam.name.charAt(0).toUpperCase()}
-                                    </div>
-                                    <div>
-                                        <div className="live-auction__leader-label">CURRENT LEADER</div>
-                                        <div className="live-auction__leader-name">{leadingTeam.name}</div>
-                                    </div>
-                                </div>
-                                <TrendingUp className="text-emerald-400 w-5 h-5 flex-shrink-0" />
-                            </div>
-                        ) : (
-                            <div className="live-auction__status-waiting">
-                                Waiting for opening bid...
-                            </div>
-                        )}
+                        <LeaderStatusCard
+                            leadingTeam={leadingTeam}
+                            mobile={true}
+                        />
                     </div>
                 </div>
                 </div>{/* end sticky wrapper */}

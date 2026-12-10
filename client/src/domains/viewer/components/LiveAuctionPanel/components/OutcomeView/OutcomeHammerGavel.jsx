@@ -47,6 +47,7 @@ export default function OutcomeHammerGavel({
                         <div className="live-auction__3d-number-row">
                             <span className="live-auction__3d-currency">₹</span>
                             <span className="live-auction__3d-value">{rawPriceStr}</span>
+                            <span className="live-auction__3d-unit">L</span>
                         </div>
                     ) : (
                         <div className="live-auction__3d-number-row live-auction__3d-number-row--unsold">

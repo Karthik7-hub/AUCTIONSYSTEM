@@ -7,7 +7,9 @@ import './TeamCardGrid.css';
  */
 export default function TeamCardGrid({
     teams,
-    onSelectTeam
+    onSelectTeam,
+    onDeleteTeam,
+    isCompleted
 }) {
     return (
         <div className="teams-setup__col-grid">
@@ -24,6 +26,7 @@ export default function TeamCardGrid({
                             key={team._id} 
                             team={team} 
                             onSelectTeam={onSelectTeam} 
+                            onDeleteTeam={!isCompleted ? onDeleteTeam : undefined}
                         />
                     ))}
 

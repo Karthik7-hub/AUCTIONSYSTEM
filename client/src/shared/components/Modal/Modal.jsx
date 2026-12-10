@@ -1,27 +1,51 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import './Modal.css';
 
+// Track open modals globally so stacked modals (e.g. ConfirmDialog over TeamDetailModal)
+// keep scroll locked until the last modal closes and Escape only closes the topmost modal.
+const openModalStack = [];
+let savedBodyOverflow = null;
+let savedHtmlOverflow = null;
+
 export default function Modal({ isOpen, onClose, title, children, footer, maxWidth = '36rem', headerGlowIcon: GlowIcon, bannerColor, theme, className }) {
+    const modalId = useId();
+    const onCloseRef = useRef(onClose);
+    onCloseRef.current = onClose;
+
     useEffect(() => {
         if (!isOpen) return;
-        
-        // Prevent background scrolling on both html and body
-        const originalBodyOverflow = document.body.style.overflow;
-        const originalHtmlOverflow = document.documentElement.style.overflow;
-        document.body.style.overflow = 'hidden';
-        document.documentElement.style.overflow = 'hidden';
-        
-        const handleEsc = (e) => { if (e.key === 'Escape') onClose(); }
+
+        if (openModalStack.length === 0) {
+            savedBodyOverflow = document.body.style.overflow;
+            savedHtmlOverflow = document.documentElement.style.overflow;
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+        }
+        openModalStack.push(modalId);
+
+        const handleEsc = (e) => {
+            if (e.key === 'Escape' && openModalStack[openModalStack.length - 1] === modalId) {
+                onCloseRef.current?.();
+            }
+        };
         window.addEventListener('keydown', handleEsc);
-        
+
         return () => {
-            document.body.style.overflow = originalBodyOverflow;
-            document.documentElement.style.overflow = originalHtmlOverflow;
+            const idx = openModalStack.lastIndexOf(modalId);
+            if (idx !== -1) {
+                openModalStack.splice(idx, 1);
+            }
+            if (openModalStack.length === 0) {
+                document.body.style.overflow = savedBodyOverflow ?? '';
+                document.documentElement.style.overflow = savedHtmlOverflow ?? '';
+                savedBodyOverflow = null;
+                savedHtmlOverflow = null;
+            }
             window.removeEventListener('keydown', handleEsc);
         };
-    }, [isOpen, onClose]);
+    }, [isOpen, modalId]);
 
     if (!isOpen) return null;
 

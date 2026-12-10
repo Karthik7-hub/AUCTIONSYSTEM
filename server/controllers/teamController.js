@@ -176,12 +176,18 @@ const deleteTeam = async (req, res) => {
 
         await Team.findByIdAndDelete(req.params.id);
         // Reset players owned by this team in DB
-        await Player.updateMany({ soldTo: req.params.id }, { isSold: false, soldTo: null, soldPrice: 0 });
+        await Player.updateMany(
+            { soldTo: req.params.id },
+            { isSold: false, isUnsold: false, soldTo: null, soldPrice: 0, soldAt: null, bidHistory: [] }
+        );
 
         // Sync deletion and player resets into RAM engine cache
-        AuctionEngine.deleteTeam(auctionId, req.params.id, resetPlayerIds);
+        const updatedAuctionState = AuctionEngine.deleteTeam(auctionId, req.params.id, resetPlayerIds);
 
         const emit = req.emitToAuction || ((id, ev, d) => req.io.to(id).emit(ev, d));
+        if (updatedAuctionState) {
+            emit(auctionId, 'auction_state', updatedAuctionState);
+        }
         emit(auctionId, 'team_deleted', { teamId: req.params.id, resetPlayerIds });
         res.json({ message: "Deleted" });
     } catch (err) {

@@ -132,21 +132,85 @@ class AuctionEngine {
 
     deleteTeam(auctionId, teamId, resetPlayerIds) {
         const idStr = String(auctionId);
+        const targetTeamId = String(teamId);
         const state = this.rooms.get(idStr);
-        if (state) {
-            state.teams.delete(String(teamId));
-            if (resetPlayerIds && resetPlayerIds.length) {
-                resetPlayerIds.forEach(pId => {
-                    const player = state.players.get(String(pId));
-                    if (player) {
-                        player.isSold = false;
-                        player.soldTo = null;
-                        player.soldPrice = 0;
-                        player.soldAt = null;
-                    }
-                });
-            }
+        if (!state) return null;
+
+        state.teams.delete(targetTeamId);
+        if (resetPlayerIds && resetPlayerIds.length) {
+            resetPlayerIds.forEach(pId => {
+                const player = state.players.get(String(pId));
+                if (player) {
+                    player.isSold = false;
+                    player.isUnsold = false;
+                    player.soldTo = null;
+                    player.soldPrice = 0;
+                    player.soldAt = null;
+                    player.bidHistory = [];
+                }
+            });
         }
+
+        let auctionStateSnapshot = null;
+        const isDeletedLeader = String(state.leadingTeamId) === targetTeamId;
+        const hasDeletedInHistory = (state.bidHistory || []).some(
+            entry => entry.leader && String(entry.leader) === targetTeamId
+        );
+
+        if (isDeletedLeader) {
+            if (state.status === 'SOLD') {
+                Object.assign(state, {
+                    currentBid: 0,
+                    leadingTeamId: null,
+                    currentPlayerId: null,
+                    status: 'IDLE',
+                    bidHistory: []
+                });
+            } else {
+                const history = state.bidHistory || [];
+                let fallback = null;
+                while (history.length > 0) {
+                    const prev = history.pop();
+                    if (!prev.leader || (String(prev.leader) !== targetTeamId && state.teams.has(String(prev.leader)))) {
+                        fallback = prev;
+                        break;
+                    }
+                }
+                if (fallback) {
+                    state.currentBid = fallback.bid;
+                    state.leadingTeamId = fallback.leader;
+                } else {
+                    const activePlayer = state.currentPlayerId ? state.players.get(String(state.currentPlayerId)) : null;
+                    state.currentBid = activePlayer ? (activePlayer.basePrice || 0) : 0;
+                    state.leadingTeamId = null;
+                }
+                state.bidHistory = history.filter(entry => !entry.leader || String(entry.leader) !== targetTeamId);
+            }
+            state.version = (state.version || 0) + 1;
+            auctionStateSnapshot = {
+                version: state.version,
+                currentBid: state.currentBid,
+                leadingTeamId: state.leadingTeamId,
+                currentPlayerId: state.currentPlayerId,
+                status: state.status,
+                bidHistory: state.bidHistory,
+                timestamp: Date.now()
+            };
+        } else if (hasDeletedInHistory) {
+            state.bidHistory = state.bidHistory.filter(entry => !entry.leader || String(entry.leader) !== targetTeamId);
+            state.version = (state.version || 0) + 1;
+            auctionStateSnapshot = {
+                version: state.version,
+                currentBid: state.currentBid,
+                leadingTeamId: state.leadingTeamId,
+                currentPlayerId: state.currentPlayerId,
+                status: state.status,
+                bidHistory: state.bidHistory,
+                timestamp: Date.now()
+            };
+        }
+
+        return auctionStateSnapshot;
     }
 
     addOrUpdatePlayer(auctionId, player) {

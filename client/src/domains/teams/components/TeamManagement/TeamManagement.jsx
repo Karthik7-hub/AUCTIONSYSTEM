@@ -19,6 +19,7 @@ export default function TeamManagement({
     newTeam,
     setNewTeam,
     handleSaveTeamEdit,
+    handleDeleteTeam,
     editTeamData,
     setEditTeamData,
     isEditingSelectedTeam,
@@ -45,6 +46,7 @@ export default function TeamManagement({
             <TeamCardGrid 
                 teams={data.teams}
                 onSelectTeam={setSelectedTeam}
+                onDeleteTeam={handleDeleteTeam}
                 isCompleted={isCompleted}
                 onOpenImport={onOpenImport}
                 theme={theme}
@@ -59,6 +61,7 @@ export default function TeamManagement({
                 editTeamData={editTeamData}
                 setEditTeamData={setEditTeamData}
                 handleSaveTeamEdit={handleSaveTeamEdit}
+                handleDeleteTeam={handleDeleteTeam}
                 isCompleted={isCompleted}
                 theme={theme}
                 data={data}

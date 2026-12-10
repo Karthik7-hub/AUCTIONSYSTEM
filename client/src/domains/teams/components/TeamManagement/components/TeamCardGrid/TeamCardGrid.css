@@ -80,6 +80,25 @@
   flex: 1;
 }
 
+.teams-setup__card-delete-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.teams-setup__card-delete-btn:hover {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
 .teams-setup__card-name {
   font-size: 1.25rem;
   font-weight: 800;

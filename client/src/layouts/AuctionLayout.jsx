@@ -138,7 +138,7 @@ export default function AuctionLayout() {
                     const copy = { ...prev };
                     resetPlayerIds.forEach(id => {
                         if (copy[id]) {
-                            copy[id] = { ...copy[id], isSold: false, soldTo: null, soldPrice: 0 };
+                            copy[id] = { ...copy[id], isSold: false, isUnsold: false, soldTo: null, soldPrice: 0, soldAt: null, bidHistory: [] };
                         }
                     });
                     return copy;

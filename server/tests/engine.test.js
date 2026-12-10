@@ -147,6 +147,64 @@ async function runEngineTests(suite) {
         return fullRequired === null;
     });
 
+    // 6. Team Deletion Sync & State Cleanup
+    await suite.test('deleteTeam removes team, resets sold players, and resets SOLD state if deleted team was winner', () => {
+        const snapshot = AuctionEngine.deleteTeam(testAuctionId, 'team_titans', ['p_virat']);
+        const virat = mockState.players.get('p_virat');
+        return (
+            !mockState.teams.has('team_titans') &&
+            virat.isSold === false &&
+            virat.soldTo === null &&
+            virat.soldPrice === 0 &&
+            virat.soldAt === null &&
+            mockState.status === 'IDLE' &&
+            mockState.leadingTeamId === null &&
+            snapshot !== null
+        );
+    });
+
+    await suite.test('deleteTeam rolls back active bid to prior bidder when leading team is deleted mid-round', () => {
+        mockState.teams.set('team_alpha', { _id: 'team_alpha', name: 'Alpha', budget: 100, spent: 0, playerSet: new Set(), players: [] });
+        mockState.teams.set('team_beta', { _id: 'team_beta', name: 'Beta', budget: 100, spent: 0, playerSet: new Set(), players: [] });
+        mockState.currentPlayerId = 'p_bumrah';
+        mockState.currentBid = 15;
+        mockState.leadingTeamId = null;
+        mockState.status = 'ACTIVE';
+        mockState.bidHistory = [];
+
+        AuctionEngine.placeBid(testAuctionId, 'team_alpha', 20);
+        AuctionEngine.placeBid(testAuctionId, 'team_beta', 25);
+
+        const snapshot = AuctionEngine.deleteTeam(testAuctionId, 'team_beta', []);
+        return (
+            !mockState.teams.has('team_beta') &&
+            mockState.currentBid === 20 &&
+            mockState.leadingTeamId === 'team_alpha' &&
+            snapshot !== null &&
+            snapshot.leadingTeamId === 'team_alpha'
+        );
+    });
+
+    await suite.test('deleteTeam returns updated snapshot when removing a non-leading team from bidHistory', () => {
+        mockState.teams.set('team_gamma', { _id: 'team_gamma', name: 'Gamma', budget: 100, spent: 0, playerSet: new Set(), players: [] });
+        mockState.teams.set('team_delta', { _id: 'team_delta', name: 'Delta', budget: 100, spent: 0, playerSet: new Set(), players: [] });
+        mockState.currentPlayerId = 'p_bumrah';
+        mockState.currentBid = 15;
+        mockState.leadingTeamId = null;
+        mockState.status = 'ACTIVE';
+        mockState.bidHistory = [];
+
+        AuctionEngine.placeBid(testAuctionId, 'team_gamma', 20);
+        AuctionEngine.placeBid(testAuctionId, 'team_delta', 25);
+
+        const snapshot = AuctionEngine.deleteTeam(testAuctionId, 'team_gamma', []);
+        return (
+            snapshot !== null &&
+            snapshot.leadingTeamId === 'team_delta' &&
+            !snapshot.bidHistory.some(entry => entry.leader === 'team_gamma')
+        );
+    });
+
     // Clean up
     AuctionEngine.rooms.delete(testAuctionId);
 }

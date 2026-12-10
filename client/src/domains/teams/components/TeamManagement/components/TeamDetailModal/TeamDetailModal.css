@@ -65,11 +65,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .team-edit-modal__toggle-stats-btn:hover {
   color: var(--accent);
+  background-color: var(--bg-hover);
+}
+
+.team-edit-modal__delete-btn:hover {
+  color: var(--danger);
+  background-color: var(--danger-muted);
 }
 
 .team-edit-modal__content {

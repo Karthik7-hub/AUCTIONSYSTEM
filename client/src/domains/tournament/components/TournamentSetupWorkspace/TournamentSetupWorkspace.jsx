@@ -147,6 +147,7 @@ export default function TournamentSetupWorkspace({ data, auctionId, onRefresh, c
                         newTeam={newTeam}
                         setNewTeam={setNewTeam}
                         handleSaveTeamEdit={handleUpdateTeam}
+                        handleDeleteTeam={handleDeleteTeam}
                         editTeamData={editTeamData}
                         setEditTeamData={setEditTeamData}
                         isEditingSelectedTeam={isEditingSelectedTeam}

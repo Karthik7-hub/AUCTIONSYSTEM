@@ -1,4 +1,5 @@
 import React from 'react';
+import { Trash2 } from 'lucide-react';
 import Button from '@shared/components/Button';
 import Input from '@shared/components/Input';
 
@@ -9,7 +10,8 @@ export default function TeamEditForm({
     editTeamData,
     setEditTeamData,
     handleSaveTeamEdit,
-    onCancel
+    onCancel,
+    onDelete
 }) {
     return (
         <div className="teams-setup__form team-edit-modal__edit-form">
@@ -51,6 +53,11 @@ export default function TeamEditForm({
             </div>
             
             <div className="team-edit-modal__form-actions">
+                {onDelete && (
+                    <Button onClick={onDelete} variant="danger" style={{ marginRight: 'auto' }}>
+                        <Trash2 className="w-4 h-4" /> Delete Team
+                    </Button>
+                )}
                 <Button onClick={onCancel} variant="secondary">Cancel</Button>
                 <Button onClick={handleSaveTeamEdit} variant="primary">Save Changes</Button>
             </div>

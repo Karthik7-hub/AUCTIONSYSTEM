@@ -1,15 +1,16 @@
 import React from 'react';
-import { Wallet, TrendingUp, Users, Clock, ArrowRight } from 'lucide-react';
+import { Wallet, TrendingUp, Users, Clock, ArrowRight, Trash2 } from 'lucide-react';
 import { getContrastColor } from '@domains/teams';
 
 /**
  * TeamCard - Interactive team card with 3 circular gauge meters & slot dots
  */
-export default function TeamCard({ team, onSelectTeam }) {
+export default function TeamCard({ team, onSelectTeam, onDeleteTeam }) {
+    const teamPlayers = team.players || [];
     const pursePercent = Math.max(0, Math.min(100, Math.round(((team.budget - team.spent) / team.budget) * 100))) || 0;
     const spentPercent = Math.max(0, Math.min(100, Math.round((team.spent / team.budget) * 100))) || 0;
     const totalSlots = 15;
-    const filledSlots = Math.min(team.players.length, totalSlots);
+    const filledSlots = Math.min(teamPlayers.length, totalSlots);
     const contrastColor = getContrastColor(team.color);
     const isDarkTheme = contrastColor === '#ffffff';
     const subTextColor = isDarkTheme ? 'rgba(255, 255, 255, 0.85)' : 'rgba(0, 0, 0, 0.75)';
@@ -44,6 +45,21 @@ export default function TeamCard({ team, onSelectTeam }) {
                         </span>
                     </div>
                 </div>
+                {onDeleteTeam && (
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteTeam(team._id, team.name, teamPlayers.length);
+                        }}
+                        className="teams-setup__card-delete-btn"
+                        style={{ backgroundColor: badgeBg, color: contrastColor }}
+                        title={`Delete ${team.name}`}
+                        aria-label={`Delete ${team.name}`}
+                    >
+                        <Trash2 className="w-4 h-4" />
+                    </button>
+                )}
             </div>
 
             {/* 3 Gauges */}
@@ -91,7 +107,7 @@ export default function TeamCard({ team, onSelectTeam }) {
                         <span className="teams-setup__stats-label" style={{ color: subTextColor }}>Squad Size</span>
                     </div>
                     <div className="teams-setup__stats-value" style={{ color: contrastColor }}>
-                        {team.players.length}
+                        {teamPlayers.length}
                     </div>
                     <span className="teams-setup__stats-max" style={{ color: subTextColor }}>of 15 Players</span>
 
@@ -112,7 +128,7 @@ export default function TeamCard({ team, onSelectTeam }) {
                             key={i}
                             className="teams-setup__squad-dot-item"
                             style={{
-                                backgroundColor: i < team.players.length ? contrastColor : trackColor
+                                backgroundColor: i < teamPlayers.length ? contrastColor : trackColor
                             }}
                         />
                     ))}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createTeam, deleteTeam, updateTeam, bulkImportTeams } from '@domains/teams';
 import { bulkImportPlayers } from '@domains/players';
@@ -46,12 +46,25 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
     const [selectedTeam, setSelectedTeam] = useState(null);
     const [isEditingSelectedTeam, setIsEditingSelectedTeam] = useState(false);
     const [editTeamData, setEditTeamData] = useState({ name: '', budget: 1000, color: '#3B82F6', logoText: '' });
+    const deletingTeamIdsRef = useRef(new Set());
 
     useEffect(() => {
         if (config) {
             setAuctionName(config.name || 'Tournament');
         }
     }, [config]);
+
+    const activeSelectedTeam = useMemo(() => {
+        if (!selectedTeam) return null;
+        return (data?.teams || []).find(t => t._id === selectedTeam._id) || null;
+    }, [selectedTeam, data?.teams]);
+
+    useEffect(() => {
+        if (selectedTeam && !activeSelectedTeam) {
+            setSelectedTeam(null);
+            setIsEditingSelectedTeam(false);
+        }
+    }, [selectedTeam, activeSelectedTeam]);
 
     // Calculate Real-Time Tournament KPI Metrics
     const metrics = useTournamentMetrics({ data, config });
@@ -98,19 +111,31 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
         }
     };
 
-    const handleDeleteTeam = (teamId, teamName) => {
+    const handleDeleteTeam = (teamId, teamName, playerCount) => {
+        if (deletingTeamIdsRef.current.has(teamId)) return;
+        const teamObj = data?.teams?.find(t => t._id === teamId);
+        const acquiredCount = typeof playerCount === 'number' ? playerCount : (teamObj?.players?.length || 0);
+        const message = acquiredCount > 0
+            ? `Are you sure you want to permanently delete "${teamName}"? All team settings will be lost and its ${acquiredCount} acquired player${acquiredCount === 1 ? '' : 's'} will return to the pool.`
+            : `Are you sure you want to permanently delete team "${teamName}"? All team settings will be lost.`;
+
         showConfirm({
             title: 'Delete Team',
-            message: `Are you sure you want to permanently delete team "${teamName}"? All team settings will be lost.`,
+            message,
             type: 'danger',
             confirmText: 'Delete Team',
             onConfirm: async () => {
+                if (deletingTeamIdsRef.current.has(teamId)) return;
+                deletingTeamIdsRef.current.add(teamId);
                 try {
                     await deleteTeam(teamId);
-                    setSelectedTeam(null);
+                    setSelectedTeam(prev => (prev?._id === teamId ? null : prev));
+                    setIsEditingSelectedTeam(false);
                     if (onRefresh) onRefresh();
                 } catch (err) {
-                    showAlert('Deletion Error', err.response?.data?.error || err.response?.data?.message || err.message, 'danger');
+                    showAlert('Deletion Error', err.response?.data?.error || err.response?.data?.message || err.message, 'error');
+                } finally {
+                    deletingTeamIdsRef.current.delete(teamId);
                 }
             }
         });
@@ -198,7 +223,7 @@ export default function useTournamentSetup({ data, auctionId, onRefresh, config,
         setIsAddingTeam,
         newTeam,
         setNewTeam,
-        selectedTeam,
+        selectedTeam: activeSelectedTeam,
         setSelectedTeam,
         isEditingSelectedTeam,
         setIsEditingSelectedTeam,

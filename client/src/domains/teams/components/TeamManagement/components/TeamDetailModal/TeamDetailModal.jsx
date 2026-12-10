@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { Edit2 } from 'lucide-react';
+import { Edit2, Trash2 } from 'lucide-react';
 import Modal from '@shared/components/Modal';
 import TeamEditForm from './TeamEditForm';
 import SquadComposition from './components/SquadComposition/SquadComposition';
@@ -20,6 +20,7 @@ export default function TeamDetailModal({
     editTeamData,
     setEditTeamData,
     handleSaveTeamEdit,
+    handleDeleteTeam,
     isCompleted,
     theme,
     data,
@@ -55,6 +56,9 @@ export default function TeamDetailModal({
     });
 
     const initials = activeTeam.logoText || activeTeam.name.split(' ').map(n => n[0]).join('').slice(0, 3).toUpperCase();
+    const onDeleteActiveTeam = !isCompleted && handleDeleteTeam
+        ? () => handleDeleteTeam(activeTeam._id, activeTeam.name, squad.length)
+        : null;
 
     const handleClose = () => {
         if (onClose) onClose();
@@ -90,6 +94,7 @@ export default function TeamDetailModal({
                                     <h2 className="team-edit-modal__name">{activeTeam.name}</h2>
                                     {!isCompleted && setIsEditingSelectedTeam && setEditTeamData && (
                                         <button
+                                            type="button"
                                             onClick={() => {
                                                 setEditTeamData({
                                                     name: activeTeam.name,
@@ -105,6 +110,17 @@ export default function TeamDetailModal({
                                             <Edit2 className="w-3.5 h-3.5 team-edit-modal__edit-icon" />
                                         </button>
                                     )}
+                                    {onDeleteActiveTeam && (
+                                        <button
+                                            type="button"
+                                            onClick={onDeleteActiveTeam}
+                                            className="team-edit-modal__toggle-stats-btn team-edit-modal__delete-btn"
+                                            title="Delete Team"
+                                            aria-label={`Delete ${activeTeam.name}`}
+                                        >
+                                            <Trash2 className="w-3.5 h-3.5 team-edit-modal__edit-icon" />
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -118,6 +134,7 @@ export default function TeamDetailModal({
                     setEditTeamData={setEditTeamData}
                     handleSaveTeamEdit={handleSaveTeamEdit}
                     onCancel={() => setIsEditingSelectedTeam && setIsEditingSelectedTeam(false)}
+                    onDelete={onDeleteActiveTeam}
                 />
             ) : (
                 <div className="team-edit-modal__content">

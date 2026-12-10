@@ -32,9 +32,16 @@
 }
 
 .player-photo--leader {
-  width: 96px;
-  height: 112px;
-  border-radius: 0.95rem;
+  width: 112px;
+  height: 128px;
+  border-radius: 1rem;
+}
+
+@media (max-width: 1180px) {
+  .player-photo--leader {
+    width: 92px;
+    height: 108px;
+  }
 }
 
 .player-photo--leader-mobile {

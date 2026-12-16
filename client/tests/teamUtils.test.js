@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getContrastColor, calculateTeamSquadStats } from '../src/domains/teams/utils/teamUtils';
+import { getContrastColor, getTeamCardTheme, calculateTeamSquadStats } from '../src/domains/teams/utils/teamUtils';
 
 describe('teamUtils', () => {
     describe('getContrastColor', () => {
@@ -25,6 +25,30 @@ describe('teamUtils', () => {
             expect(getContrastColor(null)).toBe('#ffffff');
             expect(getContrastColor('')).toBe('#ffffff');
             expect(getContrastColor('invalid')).toBe('#ffffff');
+        });
+    });
+
+    describe('getTeamCardTheme', () => {
+        it('generates dark-left gradient tokens for bright chromatic colors', () => {
+            const yellowTheme = getTeamCardTheme('#FFFF00');
+            expect(yellowTheme['--team-base-start']).toMatch(/^rgb\(/);
+            expect(yellowTheme['--team-glow']).toContain('rgba(255, 255, 0,');
+            expect(yellowTheme['--team-beam-bright']).toMatch(/^rgba\(/);
+        });
+
+        it('handles pure black (#000000) with visible charcoal/silver highlights', () => {
+            const blackTheme = getTeamCardTheme('#000000');
+            expect(blackTheme['--team-base-start']).toBe('#090c14');
+            expect(blackTheme['--team-base-end']).toBe('#232a38');
+            expect(blackTheme['--team-beam-bright']).toContain('rgba(');
+        });
+
+        it('handles pure white (#FFFFFF) and invalid colors gracefully', () => {
+            const whiteTheme = getTeamCardTheme('#FFFFFF');
+            expect(whiteTheme['--team-base-start']).toBe('#0d121d');
+
+            const fallbackTheme = getTeamCardTheme(null);
+            expect(fallbackTheme['--team-glow']).toContain('rgba(59, 130, 246,');
         });
     });
 

@@ -1,167 +1,322 @@
-/* TeamsPanel Scoped Styles using BEM standard */
+/* TeamsPanel Scoped Styles — Compact Viewer Teams Grid & Broadcast Captain Cards */
 
 .team-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--sp-6);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.35rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-top: 0.35rem;
 }
 
-@media (min-width: 768px) {
-  .team-grid {
-    grid-template-columns: repeat(2, 1fr);
+.team-card {
+  flex: 0 1 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background-color: #111624;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .team-card {
+    flex: 0 0 calc((100% - 1.35rem - 1px) / 2);
+    max-width: 400px;
   }
 }
 
 @media (min-width: 1024px) {
-  .team-grid {
-    grid-template-columns: repeat(3, 1fr);
+  .team-card {
+    flex: 0 0 calc((100% - 2 * 1.35rem - 1px) / 3);
+    max-width: none;
   }
 }
 
-.team-card {
-  height: 500px;
-  padding: 0 !important;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-  cursor: pointer;
-  border-radius: var(--radius-2xl);
-  background-color: var(--bg-card);
-  border: 1px solid var(--border);
+@media (max-width: 767px) {
+  .team-grid {
+    gap: 1rem;
+    padding-bottom: 4.5rem;
+  }
 }
 
 .team-card:hover {
   transform: translateY(-4px);
-  box-shadow: var(--shadow-xl);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), 0 0 24px -8px var(--team-glow, rgba(59, 130, 246, 0.45));
 }
 
-.team-card__header {
-  padding: var(--sp-6);
+.team-card:focus-visible {
+  outline: 2px solid var(--accent, #4f7cff);
+  outline-offset: 2px;
+}
+
+/* ============================================
+   1. HERO BANNER (Gradient, Diagonal Beams, Captain Photo)
+   ============================================ */
+.team-card__hero {
   position: relative;
+  height: 156px;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  align-items: center;
   overflow: hidden;
-  flex-shrink: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 var(--team-border-tint, rgba(255, 255, 255, 0.14));
+  background-color: var(--team-base-start, #0b101d);
+  background-image:
+    /* Left-side readability scrim for crisp white typography across any team hue */
+    linear-gradient(
+      95deg,
+      rgba(6, 10, 19, 0.86) 0%,
+      rgba(6, 10, 19, 0.62) 38%,
+      rgba(6, 10, 19, 0.14) 68%,
+      transparent 100%
+    ),
+    /* Top edge highlight & subtle bottom anchor vignette */
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.04) 0%,
+      transparent 35%,
+      rgba(6, 10, 19, 0.42) 100%
+    ),
+    /* Sweeping diagonal broadcast light beams (bottom-left to top-right) */
+    linear-gradient(
+      128deg,
+      transparent 22%,
+      var(--team-beam-soft, rgba(59, 130, 246, 0.16)) 33%,
+      var(--team-beam-bright, rgba(59, 130, 246, 0.32)) 38%,
+      transparent 44%,
+      var(--team-beam-soft, rgba(59, 130, 246, 0.16)) 54%,
+      var(--team-beam-bright, rgba(59, 130, 246, 0.3)) 59%,
+      transparent 66%,
+      var(--team-beam-soft, rgba(59, 130, 246, 0.14)) 77%,
+      transparent 86%
+    ),
+    /* Subtle repeating diagonal stripe texture */
+    repeating-linear-gradient(
+      128deg,
+      var(--team-pattern, rgba(255, 255, 255, 0.04)) 0px,
+      var(--team-pattern, rgba(255, 255, 255, 0.04)) 1.5px,
+      transparent 1.5px,
+      transparent 14px
+    ),
+    /* Spotlight glow behind the captain on the right */
+    radial-gradient(
+      ellipse 62% 105% at 76% 48%,
+      var(--team-glow, rgba(59, 130, 246, 0.56)) 0%,
+      transparent 75%
+    ),
+    /* Base dark-to-team-color directional gradient */
+    linear-gradient(
+      115deg,
+      var(--team-base-start, #0b101d) 0%,
+      var(--team-base-mid, #152b54) 55%,
+      var(--team-base-end, #1e4287) 100%
+    );
+}
+
+.team-card__hero-info {
+  position: relative;
+  z-index: 3;
+  max-width: 56%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 .team-card__title {
-  font-size: var(--text-card-title);
-  font-weight: var(--weight-black);
   margin: 0;
+  font-size: clamp(1.18rem, 1.45vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  position: relative;
-  z-index: 10;
-  color: inherit;
 }
 
-.team-card__subtitle {
-  font-size: var(--text-secondary);
-  display: flex;
+.team-card__player-count {
+  display: inline-flex;
   align-items: center;
-  gap: var(--sp-1);
-  font-weight: var(--weight-medium);
-  position: relative;
-  z-index: 10;
-  color: inherit;
+  gap: 0.42rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgba(241, 245, 249, 0.9);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
 
-.team-card__trophy-glow {
-  position: absolute;
-  right: -1rem;
-  bottom: -1rem;
-  width: 6rem;
-  height: 6rem;
-  transform: rotate(-15deg);
-  pointer-events: none;
-}
-
-.team-card__purse-row {
-  display: flex;
-  justify-content: space-between;
-  padding: var(--sp-3) var(--sp-6);
-  background-color: var(--bg-elevated);
-  border-bottom: 1px solid var(--border);
+.team-card__player-count-icon {
+  width: 15px;
+  height: 15px;
+  color: rgba(226, 232, 240, 0.85);
   flex-shrink: 0;
 }
 
-.team-card__purse-label {
-  font-weight: bold;
-  color: var(--text-secondary-dark);
+/* Right-side Large Captain Photo Stage */
+.team-card__captain-stage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 47%;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
 }
 
-.team-card__players-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--sp-3) var(--sp-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2-5);
+.team-card__hero .team-card__captain-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 14%, #000 28%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 14%, #000 28%, #000 100%);
 }
 
-.team-card__players-empty {
+.team-card__hero .team-card__captain-photo .player-photo__img {
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.team-card:hover .team-card__captain-photo .player-photo__img {
+  transform: scale(1.03);
+}
+
+.team-card__captain-fallback {
+  width: 100%;
+  height: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  color: var(--text-muted);
-  font-size: var(--text-secondary);
-  font-weight: bold;
+  padding-left: 1rem;
 }
 
-.team-card__player-row {
-  display: flex;
-  justify-content: space-between;
+.team-card__captain-fallback-icon {
+  width: 68px;
+  height: 68px;
+  color: rgba(255, 255, 255, 0.24);
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+}
+
+/* ============================================
+   2. PURSE & SPENT SPLIT ROW
+   ============================================ */
+.team-card__stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
-  padding-bottom: var(--sp-2);
-  border-bottom: 1px solid var(--border);
+  padding: 0.78rem 1.25rem;
+  background-color: #121826;
 }
 
-.team-card__player-row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.team-card__player-info {
+.team-card__stat {
   display: flex;
-  align-items: center;
-  gap: var(--sp-3);
+  flex-direction: column;
+  gap: 0.18rem;
   min-width: 0;
 }
 
-.team-card__player-icon {
-  color: var(--text-secondary-dark);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
+.team-card__stat--purse {
+  padding-right: 0.9rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.team-card__player-name {
-  font-weight: bold;
-  font-size: var(--text-secondary);
-  color: var(--text-primary);
+.team-card__stat--spent {
+  padding-left: 1.25rem;
+}
+
+.team-card__stat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  line-height: 1.2;
+}
+
+.team-card__stat-value {
+  font-size: clamp(1.05rem, 1.5vw, 1.22rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.team-card__player-role {
-  font-size: 10px;
-  color: var(--text-muted);
-  margin-top: 1px;
+.team-card__stat-value--purse {
+  color: #22c55e;
 }
 
-.team-card__player-price {
-  font-family: var(--font-mono);
-  font-weight: bold;
-  color: var(--text-primary);
-  font-size: var(--text-secondary);
-  flex-shrink: 0;
+.team-card__stat-value--negative {
+  color: #ef4444;
 }
 
+.team-card__stat-value--spent {
+  color: #ffffff;
+}
 
+/* ============================================
+   3. FOOTER ACTION ("View Squad ->")
+   ============================================ */
+.team-card__footer {
+  margin: 0 1.25rem;
+  padding: 0.7rem 0 0.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.01em;
+}
 
+.team-card__footer-arrow {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.team-card:hover .team-card__footer-arrow {
+  transform: translateX(3px);
+}
+
+@media (max-width: 480px) {
+  .team-card__hero {
+    height: 146px;
+    padding: 1rem;
+  }
+
+  .team-card__stats-row {
+    padding: 0.72rem 1rem;
+  }
+
+  .team-card__stat--spent {
+    padding-left: 1rem;
+  }
+
+  .team-card__footer {
+    margin: 0 1rem;
+  }
+}

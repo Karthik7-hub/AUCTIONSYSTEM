@@ -46,3 +46,98 @@ export const canTeamPlaceBid = (team, bidAmount, minimumSquadReserve = 0) => {
     }
     return { valid: true };
 };
+
+const extractEntityId = (val) => {
+    if (!val) return null;
+    if (typeof val === 'object' && val._id) return String(val._id);
+    return String(val);
+};
+
+/**
+ * Reconciles a player's undo-stack bidHistory with confirmed sale metadata
+ * (`soldTo` and `soldPrice`) so the final winning bid appears once at the top.
+ * @param {object|null} historyPlayer
+ * @param {Map<string, object>} [teamMap]
+ */
+export const buildBidHistorySummary = (historyPlayer, teamMap) => {
+    if (!historyPlayer) {
+        return {
+            isSold: false,
+            winningTeam: null,
+            finalPrice: 0,
+            winningBid: null,
+            previousBids: [],
+            basePrice: 0
+        };
+    }
+
+    const resolveTeam = (teamId, fallbackName, fallbackColor) => {
+        const key = extractEntityId(teamId);
+        if (key && teamMap && typeof teamMap.get === 'function') {
+            const matched = teamMap.get(key);
+            if (matched) return matched;
+        }
+        if (fallbackName) {
+            return {
+                _id: key,
+                name: fallbackName,
+                color: fallbackColor || '#3B82F6'
+            };
+        }
+        return null;
+    };
+
+    const rawHistory = Array.isArray(historyPlayer.bidHistory) ? historyPlayer.bidHistory : [];
+    const baseEntry = rawHistory.find(entry => entry && !entry.leader);
+    const basePrice = Number(baseEntry?.bid ?? historyPlayer.basePrice ?? 20);
+
+    const winningTeamId = extractEntityId(historyPlayer.soldTo);
+    const winningTeam = resolveTeam(winningTeamId, historyPlayer.teamName, historyPlayer.teamColor);
+    const isSold = Boolean(historyPlayer.isSold || winningTeamId || historyPlayer.teamName);
+    const finalPrice = Number(historyPlayer.soldPrice ?? historyPlayer.currentBid ?? basePrice);
+
+    const teamBidEntries = rawHistory.filter(entry => entry && entry.leader);
+    const lastEntry = teamBidEntries[teamBidEntries.length - 1];
+    const lastLeaderId = extractEntityId(lastEntry?.leader);
+
+    const lastAlreadyMatchesWinner = Boolean(
+        isSold
+        && lastEntry
+        && (
+            (winningTeamId && lastLeaderId === winningTeamId)
+            || (!winningTeamId && winningTeam?.name && resolveTeam(lastLeaderId)?.name === winningTeam.name)
+        )
+        && Number(lastEntry.bid) === finalPrice
+    );
+
+    const previousSource = lastAlreadyMatchesWinner
+        ? teamBidEntries.slice(0, -1)
+        : teamBidEntries;
+
+    const previousBids = [...previousSource]
+        .reverse()
+        .map(entry => {
+            const leaderId = extractEntityId(entry.leader);
+            return {
+                leader: leaderId,
+                team: resolveTeam(leaderId),
+                amount: Number(entry.bid ?? basePrice)
+            };
+        });
+
+    const winningBid = isSold
+        ? {
+            team: winningTeam,
+            amount: finalPrice
+        }
+        : null;
+
+    return {
+        isSold,
+        winningTeam,
+        finalPrice,
+        winningBid,
+        previousBids,
+        basePrice
+    };
+};

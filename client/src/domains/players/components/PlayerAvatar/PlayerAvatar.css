@@ -1,0 +1,184 @@
+/* ============================================
+   REUSABLE CIRCULAR PLAYER AVATAR STYLES
+   Reserved dimensions + circular crop + ring variants
+   ============================================ */
+
+.player-avatar {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: rgba(15, 23, 42, 0.78);
+  aspect-ratio: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  contain: layout paint style;
+}
+
+.player-avatar--rect {
+  border-radius: 14px;
+  aspect-ratio: auto;
+}
+
+@media (max-width: 767px) {
+  .player-avatar--rect {
+    border-radius: 12px;
+  }
+}
+
+/* Size Variants */
+.player-avatar--card-rect {
+  width: 106px;
+  height: 120px;
+}
+
+@media (max-width: 1199px) and (min-width: 1024px) {
+  .player-avatar--card-rect {
+    width: 86px;
+    height: 98px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .player-avatar--card-rect {
+    width: 98px;
+    height: 112px;
+  }
+}
+
+@media (max-width: 767px) {
+  .player-avatar--card-rect {
+    width: 88px;
+    height: 100px;
+  }
+}
+
+@media (max-width: 380px) {
+  .player-avatar--card-rect {
+    width: 78px;
+    height: 90px;
+  }
+}
+
+.player-avatar--history-rect {
+  width: 58px;
+  height: 64px;
+  border-radius: 10px;
+}
+
+@media (max-width: 640px) {
+  .player-avatar--history-rect {
+    width: 50px;
+    height: 56px;
+    border-radius: 9px;
+  }
+}
+
+.player-avatar--feed {
+  width: 66px;
+  height: 66px;
+}
+
+@media (max-width: 640px) {
+  .player-avatar--feed {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+.player-avatar--modal {
+  width: 52px;
+  height: 52px;
+}
+
+@media (max-width: 767px) {
+  .player-avatar--modal {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Ring / Border Variants */
+.player-avatar--ring-subtle {
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.player-avatar--ring-soft {
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+}
+
+.player-avatar--ring-none {
+  border: none;
+}
+
+/* Trigger Button & Image */
+.player-avatar__trigger {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  display: block;
+  cursor: pointer;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.player-avatar__trigger:focus-visible {
+  outline: 2px solid var(--accent, #4f7cff);
+  outline-offset: 2px;
+}
+
+.player-avatar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+/* Fallback States */
+.player-avatar--fallback {
+  background: rgba(20, 28, 46, 0.85);
+}
+
+.player-avatar--initials {
+  background-color: var(--bg-active, rgba(79, 124, 255, 0.16));
+  color: var(--text-primary, #f8fafc);
+  font-weight: 800;
+  font-size: 1.35rem;
+}
+
+@media (max-width: 640px) {
+  .player-avatar--initials {
+    font-size: 1.1rem;
+  }
+}
+
+.player-avatar--role-icon {
+  background-color: #1e283d;
+  color: #94a3b8;
+}
+
+.player-avatar--role-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.player-avatar__silhouette-fallback {
+  width: 72%;
+  height: 72%;
+  color: rgba(148, 163, 184, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-avatar__default-icon {
+  width: 52%;
+  height: 52%;
+  color: rgba(148, 163, 184, 0.65);
+}

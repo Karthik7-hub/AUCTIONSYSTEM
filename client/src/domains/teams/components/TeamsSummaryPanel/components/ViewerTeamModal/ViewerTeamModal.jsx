@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { Trophy, ChevronUp, ChevronDown, Users, Target, Activity, Shield, UserCheck } from 'lucide-react';
+import { Trophy, X, ChevronUp, ChevronDown, Users, Target, Activity, Shield, UserCheck } from 'lucide-react';
 import Modal from '@shared/components/Modal';
+import { PlayerAvatar, PlayerPhoto, isBase64ImageUrl } from '@domains/players';
+import { getTeamCardTheme } from '../../../../utils/teamUtils';
 import './ViewerTeamModal.css';
 
 const ROLE_ICONS = {
@@ -21,16 +23,12 @@ const getRoleIcon = (role) => {
 };
 
 export default function ViewerTeamModal({ team, squad = [], config, onClose }) {
-    // Default stats to HIDDEN per user specification for maximum player space
+    // Default stats to HIDDEN for maximum player space
     const [isStatsExpanded, setIsStatsExpanded] = useState(false);
-
-    if (!team) return null;
 
     const realSpent = useMemo(() => {
         return (squad || []).reduce((total, p) => total + (p.soldPrice || 0), 0);
     }, [squad]);
-
-    const realRemaining = (team.budget || 0) - realSpent;
 
     // Define configured roles in uppercase
     const configuredRoles = useMemo(() => {
@@ -68,95 +66,93 @@ export default function ViewerTeamModal({ team, squad = [], config, onClose }) {
         return counts;
     }, [squad, configuredRoles]);
 
+    if (!team) return null;
+
+    const realRemaining = (team.budget || 0) - realSpent;
+    const headerThemeVars = getTeamCardTheme(team.color);
+    const hasCaptainPhoto = Boolean(team.photoUrl && !isBase64ImageUrl(team.photoUrl));
+
+    const midPoint = Math.ceil((squad || []).length / 2);
+    const leftSquad = (squad || []).slice(0, midPoint);
+    const rightSquad = (squad || []).slice(midPoint);
+
+    const renderPlayerRow = (p, idx) => (
+        <div key={p._id || idx} className="team-modal__player-row">
+            <div className="team-modal__player-left">
+                <PlayerAvatar
+                    player={p}
+                    size="modal"
+                    ring="subtle"
+                    fallbackMode="role-icon"
+                    fallbackIcon={getRoleIcon(p.role)}
+                    enablePreview={true}
+                />
+                <div className="team-modal__player-details">
+                    <div className="team-modal__player-name">{p.name}</div>
+                    <div className="team-modal__player-meta">{p.role}</div>
+                </div>
+            </div>
+            <div className="team-modal__player-price">
+                ₹{p.soldPrice || 0}L
+            </div>
+        </div>
+    );
+
+    const customHeader = (
+        <div className="team-modal__hero-header" style={headerThemeVars}>
+            <div className="team-modal__hero-left">
+                <div className="team-modal__title-icon-wrapper">
+                    <Trophy className="team-modal__trophy-icon" />
+                </div>
+                <div className="team-modal__hero-divider" aria-hidden="true" />
+                <div className="team-modal__hero-title-group">
+                    <div className="team-modal__subtitle">Team Overview</div>
+                    <h2 className="team-modal__title" title={team.name}>{team.name}</h2>
+                </div>
+            </div>
+
+            <div className="team-modal__hero-right">
+                {hasCaptainPhoto && (
+                    <div className="team-modal__captain-stage" aria-hidden="true">
+                        <PlayerPhoto
+                            photoUrl={team.photoUrl || ''}
+                            playerName={team.name}
+                            variant="team-modal"
+                            allowExpand={false}
+                            className="team-modal__captain-photo"
+                            fallback={null}
+                        />
+                    </div>
+                )}
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className="modal-close-btn team-modal__close-btn"
+                    aria-label="Close"
+                >
+                    <X className="w-5 h-5" />
+                </button>
+            </div>
+        </div>
+    );
+
     return (
         <Modal
             isOpen={true}
             onClose={onClose}
-            maxWidth="35rem"
-            bannerColor={team.color}
-            forceTheme="dark"
+            maxWidth="66rem"
+            customHeader={customHeader}
+            theme="dark"
             className="viewer-team-modal-container"
-            title={
-                <div className="team-modal__title-row">
-                    <div className="team-modal__title-icon-wrapper">
-                        <Trophy className="w-6 h-6" />
-                    </div>
-                    <div>
-                        <h2 className="team-modal__title">{team.name}</h2>
-                        <div className="team-modal__subtitle">Team Overview</div>
-                    </div>
-                </div>
-            }
+            overlayClassName="viewer-team-modal-overlay"
         >
-            <div className="team-modal__content">
-                
-                {/* Collapsible Top Stats Section (Hidden by default) */}
-                {isStatsExpanded && (
-                    <div className="team-modal__content animate-fade-in" style={{ padding: 0 }}>
-                        {/* Stats Row */}
-                        <div className="team-modal__stats-grid">
-                            <div className="team-modal__stats-card">
-                                <div className="team-modal__stats-label">Players</div>
-                                <div className="team-modal__stats-value">{squad.length}</div>
-                            </div>
-                            <div className="team-modal__stats-card">
-                                <div className="team-modal__stats-label">Purse Left</div>
-                                <div className="team-modal__stats-value font-mono" style={{ color: realRemaining < 0 ? '#ef4444' : '#10b981' }}>
-                                    ₹{realRemaining}L
-                                </div>
-                            </div>
-                            <div className="team-modal__stats-card">
-                                <div className="team-modal__stats-label">Spent</div>
-                                <div className="team-modal__stats-value font-mono" style={{ color: '#6366f1' }}>
-                                    ₹{realSpent}L
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Composition progress bars */}
-                        <div className="team-modal__progress-grid">
-                            {Object.entries(composition).map(([role, count]) => {
-                                const colorMap = {
-                                    'BATSMAN': '#3b82f6',
-                                    'BOWLER': '#10b981',
-                                    'ALL ROUNDER': '#8b5cf6',
-                                    'WICKET KEEPER': '#eab308'
-                                };
-                                const limitMap = {
-                                    'BATSMAN': 8,
-                                    'BOWLER': 8,
-                                    'ALL ROUNDER': 8,
-                                    'WICKET KEEPER': 2
-                                };
-                                const limit = limitMap[role] || 8;
-                                const displayLabel = roleLabels[role] || role;
-                                return (
-                                    <div key={role} className="team-modal__progress-col">
-                                        <div className="team-modal__progress-header">
-                                            <span>{displayLabel}</span>
-                                            <span>{count} / {limit}</span>
-                                        </div>
-                                        <div className="team-modal__progress-bar">
-                                            <div
-                                                className="team-modal__progress-fill"
-                                                style={{
-                                                    width: `${Math.min(100, (count / limit) * 100)}%`,
-                                                    backgroundColor: colorMap[role] || '#64748b'
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                )}
-
-                {/* Squad List */}
-                <div className="team-modal__squad-section">
+            <div className="team-modal__layout">
+                {/* Sticky Squad Controls & Optional Expandable Stats */}
+                <div className="team-modal__controls-bar">
                     <div className="team-modal__squad-header">
                         <span>Acquired Players ({squad.length})</span>
-                        <button 
+                        <button
+                            type="button"
                             onClick={() => setIsStatsExpanded(!isStatsExpanded)}
                             className="team-modal__toggle-stats-btn"
                         >
@@ -168,6 +164,68 @@ export default function ViewerTeamModal({ team, squad = [], config, onClose }) {
                         </button>
                     </div>
 
+                    {isStatsExpanded && (
+                        <div className="team-modal__stats-panel animate-fade-in">
+                            <div className="team-modal__stats-grid">
+                                <div className="team-modal__stats-card">
+                                    <div className="team-modal__stats-label">Players</div>
+                                    <div className="team-modal__stats-value">{squad.length}</div>
+                                </div>
+                                <div className="team-modal__stats-card">
+                                    <div className="team-modal__stats-label">Purse Left</div>
+                                    <div className="team-modal__stats-value font-mono" style={{ color: realRemaining < 0 ? '#ef4444' : '#10b981' }}>
+                                        ₹{realRemaining}L
+                                    </div>
+                                </div>
+                                <div className="team-modal__stats-card">
+                                    <div className="team-modal__stats-label">Spent</div>
+                                    <div className="team-modal__stats-value font-mono" style={{ color: '#6366f1' }}>
+                                        ₹{realSpent}L
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="team-modal__progress-grid">
+                                {Object.entries(composition).map(([role, count]) => {
+                                    const colorMap = {
+                                        'BATSMAN': '#3b82f6',
+                                        'BOWLER': '#10b981',
+                                        'ALL ROUNDER': '#8b5cf6',
+                                        'WICKET KEEPER': '#eab308'
+                                    };
+                                    const limitMap = {
+                                        'BATSMAN': 8,
+                                        'BOWLER': 8,
+                                        'ALL ROUNDER': 8,
+                                        'WICKET KEEPER': 2
+                                    };
+                                    const limit = limitMap[role] || 8;
+                                    const displayLabel = roleLabels[role] || role;
+                                    return (
+                                        <div key={role} className="team-modal__progress-col">
+                                            <div className="team-modal__progress-header">
+                                                <span>{displayLabel}</span>
+                                                <span>{count} / {limit}</span>
+                                            </div>
+                                            <div className="team-modal__progress-bar">
+                                                <div
+                                                    className="team-modal__progress-fill"
+                                                    style={{
+                                                        width: `${Math.min(100, (count / limit) * 100)}%`,
+                                                        backgroundColor: colorMap[role] || '#64748b'
+                                                    }}
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* Scrollable Squad Rows Area (2 Equal Columns on Desktop, 1 Column on Mobile) */}
+                <div className="team-modal__squad-scroll">
                     {squad.length === 0 ? (
                         <div className="team-modal__empty-state">
                             <Users className="w-7 h-7 mb-2 opacity-40 text-slate-400" />
@@ -175,30 +233,18 @@ export default function ViewerTeamModal({ team, squad = [], config, onClose }) {
                             <div className="team-modal__empty-subtitle">Players purchased during the auction will appear here.</div>
                         </div>
                     ) : (
-                        <div 
-                            className="team-modal__squad-list" 
-                            style={{ maxHeight: isStatsExpanded ? 'min(380px, calc(88vh - 360px))' : 'min(680px, calc(88vh - 160px))' }}
-                        >
-                            {squad.map((p, idx) => (
-                                <div key={p._id || idx} className="team-modal__player-card">
-                                    <div className="team-modal__player-left">
-                                        <div className="team-modal__player-avatar-circle">
-                                            {getRoleIcon(p.role)}
-                                        </div>
-                                        <div className="team-modal__player-details">
-                                            <div className="team-modal__player-name">{p.name}</div>
-                                            <div className="team-modal__player-meta">{p.role}</div>
-                                        </div>
-                                    </div>
-                                    <div className="team-modal__player-price">
-                                        ₹{p.soldPrice || 0}L
-                                    </div>
+                        <div className={`team-modal__columns ${rightSquad.length === 0 ? 'team-modal__columns--single' : ''}`}>
+                            <div className={`team-modal__col team-modal__col--left ${rightSquad.length > 0 ? 'team-modal__col--has-next' : ''}`}>
+                                {leftSquad.map((p, idx) => renderPlayerRow(p, idx))}
+                            </div>
+                            {rightSquad.length > 0 && (
+                                <div className="team-modal__col team-modal__col--right">
+                                    {rightSquad.map((p, idx) => renderPlayerRow(p, midPoint + idx))}
                                 </div>
-                            ))}
+                            )}
                         </div>
                     )}
                 </div>
-
             </div>
         </Modal>
     );

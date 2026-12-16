@@ -142,6 +142,7 @@ export default function ViewerWorkspace({ data, liveState, auctionId, config }) 
                             <TeamsSummaryPanel 
                                 teams={safeTeams} 
                                 squadMap={squadMap} 
+                                config={config}
                             />
                         </div>
                     </div>
@@ -152,6 +153,7 @@ export default function ViewerWorkspace({ data, liveState, auctionId, config }) 
                                 players={safePlayers} 
                                 teamMap={teamMap} 
                                 config={config} 
+                                liveState={liveState}
                             />
                         </div>
                     </div>

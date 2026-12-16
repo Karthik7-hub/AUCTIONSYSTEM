@@ -32,12 +32,17 @@ export default function useActivityPanel(players) {
         return soldPlayers;
     }, [players, feedSort]);
 
+    const activeHistoryPlayer = useMemo(() => {
+        if (!historyPlayer) return null;
+        return players.find(p => String(p._id) === String(historyPlayer._id)) || historyPlayer;
+    }, [players, historyPlayer]);
+
     return {
         feedSort,
         setFeedSort,
         isSortMenuOpen,
         setIsSortMenuOpen,
-        historyPlayer,
+        historyPlayer: activeHistoryPlayer,
         setHistoryPlayer,
         sortedFeedPlayers
     };

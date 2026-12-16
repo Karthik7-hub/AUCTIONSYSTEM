@@ -1,57 +1,267 @@
-/* Modal Scoped Styles for ViewerTeamModal — Matches Reference Screenshot */
+/* ViewerTeamModal Scoped Styles — Wide Two-Column Broadcast Layout & Team-Coloured Hero Header */
 
-.team-modal__title-row {
+.viewer-team-modal-container {
+  max-height: 90vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background-color: #0d1220 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-radius: 18px !important;
+}
+
+.viewer-team-modal-container .modal-body {
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden !important;
+}
+
+/* ============================================
+   1. COMPACT TEAM-COLOURED HERO HEADER
+   ============================================ */
+.team-modal__hero-header {
+  position: relative;
+  height: 98px;
+  padding: 0 1.25rem 0 1.5rem;
   display: flex;
   align-items: center;
-  gap: var(--sp-3, 0.75rem);
+  justify-content: space-between;
+  gap: 1rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 var(--team-border-tint, rgba(255, 255, 255, 0.16));
+  background-color: var(--team-base-start, #0b101d);
+  background-image:
+    linear-gradient(
+      95deg,
+      rgba(6, 10, 19, 0.84) 0%,
+      rgba(6, 10, 19, 0.56) 36%,
+      rgba(6, 10, 19, 0.14) 70%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      transparent 40%,
+      rgba(6, 10, 19, 0.42) 100%
+    ),
+    linear-gradient(
+      128deg,
+      transparent 24%,
+      var(--team-beam-soft, rgba(59, 130, 246, 0.16)) 34%,
+      var(--team-beam-bright, rgba(59, 130, 246, 0.32)) 39%,
+      transparent 45%,
+      var(--team-beam-soft, rgba(59, 130, 246, 0.16)) 56%,
+      var(--team-beam-bright, rgba(59, 130, 246, 0.3)) 61%,
+      transparent 68%,
+      var(--team-beam-soft, rgba(59, 130, 246, 0.14)) 79%,
+      transparent 88%
+    ),
+    repeating-linear-gradient(
+      128deg,
+      var(--team-pattern, rgba(255, 255, 255, 0.04)) 0px,
+      var(--team-pattern, rgba(255, 255, 255, 0.04)) 1.5px,
+      transparent 1.5px,
+      transparent 14px
+    ),
+    radial-gradient(
+      ellipse 45% 110% at 84% 50%,
+      var(--team-glow, rgba(59, 130, 246, 0.56)) 0%,
+      transparent 75%
+    ),
+    linear-gradient(
+      115deg,
+      var(--team-base-start, #0b101d) 0%,
+      var(--team-base-mid, #152b54) 55%,
+      var(--team-base-end, #1e4287) 100%
+    );
+}
+
+.team-modal__hero-left {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  min-width: 0;
+  flex: 1;
 }
 
 .team-modal__title-icon-wrapper {
-  color: #f59e0b;
+  color: #fbbf24;
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.3));
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 10px rgba(251, 191, 36, 0.35));
 }
 
-.team-modal__title {
-  font-size: 1.35rem;
-  font-weight: 800;
-  margin: 0;
-  color: #ffffff;
-  letter-spacing: -0.01em;
+.team-modal__trophy-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.team-modal__hero-divider {
+  width: 1px;
+  height: 38px;
+  background-color: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
+.team-modal__hero-title-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .team-modal__subtitle {
-  color: #8b9bb4;
+  color: rgba(226, 232, 240, 0.78);
   font-weight: 700;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-top: 2px;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
 }
 
-.team-modal__content {
+.team-modal__title {
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 800;
+  margin: 0;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.team-modal__hero-right {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.team-modal__captain-stage {
+  height: 100%;
+  width: 118px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.team-modal__hero-header .team-modal__captain-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.78) 14%, #000 28%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.78) 14%, #000 28%, #000 88%, transparent 100%);
+}
+
+.team-modal__hero-header .team-modal__captain-photo .player-photo__img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.team-modal__close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: rgba(248, 250, 252, 0.85);
+  background-color: rgba(9, 13, 24, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  z-index: 5;
+}
+
+.team-modal__close-btn:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+/* ============================================
+   2. STICKY CONTROLS BAR + EXPANDABLE STATS
+   ============================================ */
+.team-modal__layout {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 0.25rem 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
-/* 3-Column Top Stats Grid */
+.team-modal__controls-bar {
+  flex-shrink: 0;
+  padding: 0.9rem 1.5rem 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #0d1220;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.team-modal__squad-header {
+  padding: 0;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.team-modal__toggle-stats-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #60a5fa;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.team-modal__toggle-stats-btn:hover {
+  color: #93c5fd;
+  background-color: rgba(96, 165, 250, 0.12);
+}
+
+.team-modal__stats-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-top: 0.25rem;
+}
+
 .team-modal__stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.6rem;
+  gap: 0.65rem;
   text-align: center;
-  padding: 0;
 }
 
 .team-modal__stats-card {
-  padding: 0.75rem 0.5rem;
+  padding: 0.65rem 0.5rem;
   border-radius: 10px;
-  background-color: #171f30;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background-color: #141c2f;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -67,31 +277,29 @@
 }
 
 .team-modal__stats-value {
-  font-size: 1.15rem;
-  margin-top: 3px;
+  font-size: 1.12rem;
+  margin-top: 2px;
   font-weight: 800;
   color: #ffffff;
 }
 
-/* 2-Column Progress Grid */
 .team-modal__progress-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.85rem 1.25rem;
-  padding: 0.25rem 0;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem 1.15rem;
 }
 
 .team-modal__progress-col {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .team-modal__progress-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 600;
 }
 
@@ -118,48 +326,123 @@
   transition: width 0.3s ease;
 }
 
-/* Squad Section */
-.team-modal__squad-section {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 0.85rem;
+/* ============================================
+   3. SCROLLABLE TWO-COLUMN PLAYER ROWS
+   ============================================ */
+.team-modal__squad-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 1.5rem 0.9rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.team-modal__squad-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.team-modal__squad-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.team-modal__squad-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+}
+
+.team-modal__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+
+.team-modal__columns--single {
+  grid-template-columns: 1fr;
+}
+
+.team-modal__col {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
 }
 
-.team-modal__squad-header {
-  padding: 0;
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: #cbd5e1;
+.team-modal__col--left.team-modal__col--has-next {
+  padding-right: 1.5rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.team-modal__col--right {
+  padding-left: 1.5rem;
+}
+
+.viewer-team-modal-container .team-modal__player-row {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.25rem;
+  gap: 0.85rem;
+  padding: 0.56rem 0.25rem;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 0.15s ease;
 }
 
-.team-modal__toggle-stats-btn {
+.viewer-team-modal-container .team-modal__player-row:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.viewer-team-modal-container .team-modal__col .team-modal__player-row:last-child {
+  border-bottom: none;
+}
+
+.viewer-team-modal-container .team-modal__player-left {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  color: #60a5fa;
-  font-size: 0.75rem;
-  font-weight: 700;
-  cursor: pointer;
-  border: none;
-  background: none;
-  padding: 0.2rem 0.4rem;
-  border-radius: 6px;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  gap: 0.85rem;
+  min-width: 0;
+  flex: 1;
 }
 
-.team-modal__toggle-stats-btn:hover {
-  color: #93c5fd;
-  background-color: rgba(96, 165, 250, 0.1);
+.viewer-team-modal-container .team-modal__player-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.viewer-team-modal-container .team-modal__player-name {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: #f8fafc;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.viewer-team-modal-container .team-modal__player-meta {
+  font-size: 0.76rem;
+  color: #94a3b8;
+  font-weight: 500;
+  text-transform: capitalize;
+  line-height: 1.2;
+}
+
+.viewer-team-modal-container .team-modal__player-price {
+  font-family: var(--font-mono, monospace);
+  font-weight: 800;
+  color: #22c55e;
+  font-size: 0.98rem;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .team-modal__empty-state {
-  min-height: 10rem;
+  min-height: 12rem;
+  margin: 1rem 0 0.25rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -173,115 +456,107 @@
 }
 
 .team-modal__empty-title {
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: #cbd5e1;
 }
 
 .team-modal__empty-subtitle {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: #64748b;
   margin-top: 4px;
 }
 
-/* Scrollable Player Card List — Maximized Space */
-.team-modal__squad-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  overflow-y: auto;
-  padding-right: 4px;
-  transition: max-height 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
+/* ============================================
+   4. RESPONSIVE MOBILE LAYOUT (< 768px)
+   ============================================ */
+@media (max-width: 767px) {
+  .viewer-team-modal-overlay {
+    padding: 0.5rem !important;
+  }
 
-/* Sleek Scrollbar */
-.team-modal__squad-list::-webkit-scrollbar {
-  width: 5px;
-}
-.team-modal__squad-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-.team-modal__squad-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
-}
-
-.team-modal__player-card {
-  padding: 0.75rem 1rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-radius: 12px;
-  background-color: #141b2b;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.team-modal__player-card:hover {
-  background-color: #1a2438;
-  border-color: rgba(96, 165, 250, 0.22);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.team-modal__player-left {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-
-.team-modal__player-avatar-circle {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  background-color: #1e283d;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #64748b;
-  flex-shrink: 0;
-}
-
-.team-modal__player-details {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.team-modal__player-name {
-  font-weight: 700;
-  font-size: 0.925rem;
-  color: #ffffff;
-  line-height: 1.2;
-}
-
-.team-modal__player-meta {
-  font-size: 0.75rem;
-  color: #718096;
-  font-weight: 500;
-  text-transform: capitalize;
-}
-
-.team-modal__player-price {
-  font-family: var(--font-mono, monospace);
-  font-weight: 800;
-  color: #10b981;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
-  flex-shrink: 0;
-}
-
-/* Viewer Team Modal Container Height Enhancements */
-.viewer-team-modal-container {
-  max-height: 94vh !important;
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-@media (max-width: 640px) {
   .viewer-team-modal-container {
-    max-height: 96vh !important;
     width: 95vw !important;
+    max-width: 95vw !important;
+    max-height: 90vh !important;
+    border-radius: 16px !important;
+  }
+
+  .team-modal__hero-header {
+    height: 80px;
+    padding: 0 0.85rem 0 1rem;
+    gap: 0.65rem;
+  }
+
+  .team-modal__hero-left {
+    gap: 0.65rem;
+  }
+
+  .team-modal__trophy-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .team-modal__hero-divider {
+    height: 30px;
+  }
+
+  .team-modal__subtitle {
+    font-size: 0.62rem;
+    letter-spacing: 0.11em;
+  }
+
+  .team-modal__title {
+    font-size: 1.15rem;
+  }
+
+  .team-modal__captain-stage {
+    width: 78px;
+  }
+
+  .team-modal__controls-bar {
+    padding: 0.8rem 1rem 0.65rem;
+  }
+
+  .team-modal__progress-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem 0.9rem;
+  }
+
+  .team-modal__squad-scroll {
+    padding: 0 1rem 0.8rem;
+  }
+
+  .team-modal__columns {
+    grid-template-columns: 1fr;
+  }
+
+  .team-modal__col--left.team-modal__col--has-next {
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .viewer-team-modal-container .team-modal__col--left.team-modal__col--has-next .team-modal__player-row:last-child {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .viewer-team-modal-container .team-modal__col--right {
+    padding-left: 0;
+  }
+
+  .viewer-team-modal-container .team-modal__player-row {
+    padding: 0.52rem 0.1rem;
+  }
+
+  .viewer-team-modal-container .team-modal__player-left {
+    gap: 0.72rem;
+  }
+
+  .viewer-team-modal-container .team-modal__player-name {
+    font-size: 0.88rem;
+  }
+
+  .viewer-team-modal-container .team-modal__player-price {
+    font-size: 0.9rem;
   }
 }
-

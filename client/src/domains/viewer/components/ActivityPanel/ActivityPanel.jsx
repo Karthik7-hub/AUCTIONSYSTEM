@@ -2,6 +2,7 @@ import React from 'react';
 import { ListFilter, ChevronDown } from 'lucide-react';
 import useActivityPanel from './hooks/useActivityPanel';
 import { BidHistoryModal } from '@domains/bidding';
+import { PlayerAvatar } from '@domains/players';
 import { getContrastColor } from '@domains/teams';
 import './ActivityPanel.css';
 
@@ -72,8 +73,14 @@ export default function ActivityPanel({ players, teamMap }) {
                     return (
                         <div key={p._id} className="feed__row tr-hover" onClick={() => setHistoryPlayer(p)}>
                             <div className="feed__row-inner">
-                                <div className="feed__avatar">{p.name.charAt(0)}</div>
-                                <div>
+                                <PlayerAvatar
+                                    player={p}
+                                    size="feed"
+                                    ring="subtle"
+                                    fallbackMode="initials"
+                                    enablePreview={true}
+                                />
+                                <div className="feed__player-text">
                                     <div className="viewer-team-card-player-name">{p.name}</div>
                                     <div className="feed__player-role">{p.role}</div>
                                 </div>

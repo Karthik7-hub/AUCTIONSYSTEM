@@ -128,7 +128,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--sp-3);
+  gap: var(--sp-3);
+  padding: 0.625rem 1rem;
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
@@ -144,28 +145,28 @@
 .feed__row-inner {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: 0.95rem;
   min-width: 0;
+  flex: 1;
 }
 
-.feed__avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: var(--bg-active);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  font-size: var(--text-secondary);
+.feed__player-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.viewer-team-card-player-name {
+  font-weight: 700;
+  font-size: 0.98rem;
   color: var(--text-primary);
-  flex-shrink: 0;
+  line-height: 1.25;
+  overflow-wrap: break-word;
 }
 
 .feed__player-role {
-  font-size: 10px;
+  font-size: 0.78rem;
   color: var(--text-muted-dark);
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .feed__price-col {

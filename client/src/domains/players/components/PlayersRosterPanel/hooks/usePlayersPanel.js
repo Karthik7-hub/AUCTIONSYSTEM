@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 
 export default function usePlayersPanel(players, config) {
-    const [viewStatus, setViewStatus] = useState('OPEN');
+    const [viewStatus, setViewStatus] = useState('ALL');
     const [selectedCategory, setSelectedCategory] = useState('All');
 
     // Reset scroll position to top whenever status or category filter changes

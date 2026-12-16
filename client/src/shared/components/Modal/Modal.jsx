@@ -9,7 +9,7 @@ const openModalStack = [];
 let savedBodyOverflow = null;
 let savedHtmlOverflow = null;
 
-export default function Modal({ isOpen, onClose, title, children, footer, maxWidth = '36rem', headerGlowIcon: GlowIcon, bannerColor, theme, className }) {
+export default function Modal({ isOpen, onClose, title, children, footer, maxWidth = '36rem', headerGlowIcon: GlowIcon, bannerColor, customHeader, theme, className, overlayClassName }) {
     const modalId = useId();
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
@@ -52,13 +52,15 @@ export default function Modal({ isOpen, onClose, title, children, footer, maxWid
     const currentTheme = theme || 'dark';
 
     const modalContent = (
-        <div className={`modal-overlay theme-${currentTheme}`} role="dialog" aria-modal="true" onClick={onClose}>
+        <div className={`modal-overlay theme-${currentTheme} ${overlayClassName || ''}`.trim()} role="dialog" aria-modal="true" onClick={onClose}>
             <div 
                 className={`modal-container ${className || ''}`} 
                 style={{ '--modal-max-width': maxWidth }}
                 onClick={(e) => e.stopPropagation()}
             >
-                {bannerColor ? (
+                {customHeader ? (
+                    customHeader
+                ) : bannerColor ? (
                     <div className="modal-team-banner" style={{ borderBottom: '1px solid var(--border)', padding: 'var(--sp-4) var(--sp-6)' }}>
                         <div className="modal-banner-header-content" style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div className="modal-banner-title-area" style={{ flex: 1 }}>

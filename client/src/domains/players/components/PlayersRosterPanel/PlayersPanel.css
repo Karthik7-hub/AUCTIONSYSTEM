@@ -1,4 +1,4 @@
-/* PlayersPanel Scoped Styles using BEM standard */
+/* PlayersPanel Scoped Styles — Broadcast Card Design Matching Team Cards */
 
 .players {
   display: flex;
@@ -8,7 +8,7 @@
   padding-top: 0;
 }
 
-/* Continuous Header Stack: Sticks directly under the main topbar with zero gap */
+/* Continuous Header Stack */
 .viewer-pool-sticky-header {
   display: flex;
   flex-direction: column;
@@ -17,6 +17,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
+  will-change: transform;
   background-color: var(--bg-base, #0a0e19);
   padding: 4px 0 12px 0;
   margin: 0 0 16px 0;
@@ -43,7 +44,6 @@
   justify-content: safe center;
   gap: var(--sp-2);
   width: 100%;
-  /* hide scrollbar visually on all browsers */
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -76,137 +76,326 @@
   border-color: var(--blue-500) !important;
 }
 
+/* ============================================
+   PLAYER CARD (Matches Team Card Visual Style)
+   ============================================ */
 .player-item-card {
-  padding: var(--sp-5);
-  gap: var(--sp-4);
   position: relative;
-  background: linear-gradient(145deg, rgba(26, 32, 51, 0.85) 0%, rgba(15, 20, 35, 0.95) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-2xl);
   display: flex;
   flex-direction: column;
-  transition: all 0.25s var(--ease-out);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  border-radius: 16px;
   overflow: hidden;
+  background-color: #0b1121;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  contain: layout style paint;
 }
 
-.player-item-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(79, 124, 255, 0.35);
-  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.4), 0 0 16px rgba(79, 124, 255, 0.12);
-}
-
-.player-item-card--sold {
-  border-color: rgba(34, 197, 94, 0.25);
+.player-item-card--live {
+  border-color: rgba(250, 204, 21, 0.32);
 }
 
 .player-item-card--unsold {
-  opacity: 0.75;
+  opacity: 0.9;
+}
+
+/* Hero Banner with Dynamic Status / Team Diagonal Gradient */
+.player-item-card__hero {
+  position: relative;
+  flex: 1;
+  min-height: 152px;
+  padding: 0.95rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: var(--team-base-start, #0b101d);
+  background-image:
+    /* Left-side readability scrim */
+    linear-gradient(
+      95deg,
+      rgba(6, 10, 19, 0.78) 0%,
+      rgba(6, 10, 19, 0.44) 44%,
+      rgba(6, 10, 19, 0) 76%
+    ),
+    /* Diagonal sports graphics beams */
+    linear-gradient(
+      128deg,
+      transparent 22%,
+      var(--team-beam-soft, rgba(59, 130, 246, 0.16)) 33%,
+      var(--team-beam-bright, rgba(59, 130, 246, 0.32)) 38%,
+      transparent 44%,
+      var(--team-beam-soft, rgba(59, 130, 246, 0.16)) 54%,
+      var(--team-beam-bright, rgba(59, 130, 246, 0.3)) 59%,
+      transparent 66%,
+      transparent 100%
+    ),
+    /* Ambient spotlight glow + directional team gradient */
+    radial-gradient(
+      ellipse 65% 105% at 74% 52%,
+      var(--team-glow, rgba(59, 130, 246, 0.48)) 0%,
+      transparent 75%
+    ),
+    linear-gradient(
+      115deg,
+      var(--team-base-start, #0b101d) 0%,
+      var(--team-base-mid, #152b54) 55%,
+      var(--team-base-end, #1e4287) 100%
+    );
 }
 
 .viewer-pool-card-header {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  align-items: flex-start;
+  gap: 0.48rem;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
 }
 
 .viewer-pool-card-header-badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-1-5);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent-light);
-  background: rgba(79, 124, 255, 0.1);
-  border: 1px solid rgba(79, 124, 255, 0.2);
+  font-size: 10px;
+  font-weight: 800;
+  color: #e2e8f0;
+  background: rgba(9, 14, 30, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   padding: 3px 10px;
   border-radius: var(--radius-full);
-  width: fit-content;
+  max-width: 100%;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
 }
 
-.viewer-pool-card-header-badge svg {
-  flex-shrink: 0;
-  color: var(--accent-light);
-}
-
-.viewer-pool-card-title {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  margin: var(--sp-1) 0 0 0;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-.viewer-pool-card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: auto;
-  padding-top: var(--sp-3-5);
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.viewer-pool-card-price {
-  font-family: var(--font-mono);
-  font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: -0.01em;
-}
-
-.viewer-pool-check-icon {
-  position: absolute;
-  top: var(--sp-4);
-  right: var(--sp-4);
-  background: rgba(34, 197, 94, 0.15);
-  border: 1px solid rgba(34, 197, 94, 0.3);
-  padding: 4px;
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #4ade80;
-}
-
-.players__buyer-badge {
-  padding: 3px 10px;
-  border-radius: var(--radius-full);
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  display: inline-block;
-  max-width: 130px;
+.viewer-pool-card-header-badge span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
+.viewer-pool-card-title {
+  font-size: clamp(1.06rem, 1.25vw, 1.28rem);
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.player-pool-role-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: rgba(226, 232, 240, 0.9);
+}
+
+.player-pool-role-icon {
+  width: 15px;
+  height: 15px;
+  color: rgba(147, 197, 253, 0.92);
+  flex-shrink: 0;
+}
+
+.player-item-card--sold .player-pool-role-icon {
+  color: rgba(167, 243, 208, 0.9);
+}
+
+.player-item-card--unsold .player-pool-role-icon {
+  color: rgba(253, 164, 175, 0.88);
+}
+
+.player-item-card--live .player-pool-role-icon {
+  color: rgba(253, 224, 71, 0.95);
+}
+
+/* Silhouette Watermark */
 .player-card__silhouette-wrapper {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 36%;
-  height: 75%;
-  max-height: 120px;
+  top: 8px;
+  right: 14px;
+  width: 96px;
+  height: 126px;
   pointer-events: none;
-  opacity: 0.15;
+  color: rgba(255, 255, 255, 0.22);
+  opacity: 0.55;
   z-index: 1;
-  transition: opacity 0.25s var(--ease-out);
 }
 
-.player-item-card:hover .player-card__silhouette-wrapper {
-  opacity: 0.28;
+.player-item-card--with-photo .player-card__silhouette-wrapper {
+  right: 112px;
+  top: 8px;
+  width: 92px;
+  height: 122px;
+  opacity: 0.48;
+}
+
+@media (max-width: 1199px) and (min-width: 1024px) {
+  .player-item-card--with-photo .player-card__silhouette-wrapper {
+    right: 92px;
+    width: 80px;
+    height: 108px;
+  }
+}
+
+@media (max-width: 767px) {
+  .player-item-card--with-photo .player-card__silhouette-wrapper {
+    right: 94px;
+    width: 82px;
+    height: 108px;
+  }
 }
 
 .player-silhouette-svg {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* ============================================
+   FOOTER STRIP (Status Pill & Price)
+   ============================================ */
+.viewer-pool-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.68rem 1rem;
+  background-color: #0b1121;
+}
+
+.player-pool-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  max-width: 52%;
+  min-width: 0;
+}
+
+.player-pool-status-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-pool-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Status Variants */
+.player-pool-status-badge--open {
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.35);
+  background: rgba(30, 58, 138, 0.25);
+}
+
+.player-pool-status-badge--open .player-pool-status-dot {
+  background-color: #3b82f6;
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.85);
+}
+
+.player-pool-status-badge--sold {
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.32);
+  background: rgba(20, 83, 45, 0.28);
+}
+
+.player-pool-status-badge--sold .player-pool-status-dot {
+  background-color: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+}
+
+.player-pool-status-badge--unsold {
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.28);
+  background: rgba(136, 19, 55, 0.25);
+}
+
+.player-pool-status-badge--unsold .player-pool-status-dot {
+  background-color: #f87171;
+  box-shadow: 0 0 6px rgba(248, 113, 113, 0.65);
+}
+
+.player-pool-status-badge--live {
+  color: #fde047;
+  border-color: rgba(234, 179, 8, 0.45);
+  background: rgba(113, 63, 18, 0.35);
+}
+
+.player-pool-status-badge--live .player-pool-status-dot {
+  background-color: #fbbf24;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.95);
+  animation: playerLivePulse 1.4s ease infinite;
+}
+
+@keyframes playerLivePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.7; }
+}
+
+.viewer-pool-price-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.42rem;
+  flex-shrink: 0;
+}
+
+.viewer-pool-price-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.viewer-pool-card-price {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.viewer-pool-card-price--open {
+  color: #ffffff;
+}
+
+.viewer-pool-card-price--sold {
+  color: #4ade80;
+}
+
+.viewer-pool-card-price--unsold {
+  color: #fca5a5;
+}
+
+.viewer-pool-card-price--live {
+  color: #fbbf24;
+}
+
+@media (max-width: 480px) {
+  .player-item-card__hero {
+    min-height: 136px;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .viewer-pool-card-footer {
+    padding: 0.62rem 0.9rem;
+  }
 }

@@ -1,48 +1,17 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Maximize2, ImageOff, X } from 'lucide-react';
 import Modal from '@shared/components/Modal';
+import {
+    isBase64ImageUrl,
+    extractGoogleDriveFileId,
+    getPlayerPhotoCandidates
+} from '../../utils/photoUtils';
 import './PlayerPhoto.css';
 
-const DRIVE_PATTERNS = [
-    /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i,
-    /drive\.google\.com\/open\?(?:.*&)?id=([a-zA-Z0-9_-]+)/i,
-    /drive\.google\.com\/uc\?(?:.*&)?id=([a-zA-Z0-9_-]+)/i,
-    /drive\.google\.com\/thumbnail\?(?:.*&)?id=([a-zA-Z0-9_-]+)/i,
-    /lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/i
-];
-
-export const isBase64ImageUrl = (rawUrl) => /^data:/i.test(String(rawUrl || '').trim());
-
-/**
- * Extracts a Google Drive file ID if the URL points to Google Drive.
- */
-export const extractGoogleDriveFileId = (rawUrl) => {
-    const trimmed = String(rawUrl || '').trim();
-    if (!trimmed) return null;
-    for (const pattern of DRIVE_PATTERNS) {
-        const match = trimmed.match(pattern);
-        if (match && match[1]) return match[1];
-    }
-    return null;
-};
-
-/**
- * Resolves a player photo URL into ordered image candidates (Google Drive formats first, then lh3 fallback).
- */
-export const getPlayerPhotoCandidates = (rawUrl) => {
-    const trimmed = String(rawUrl || '').trim();
-    if (!trimmed || isBase64ImageUrl(trimmed)) return [];
-    if (!/^(https?:\/\/|\/)/i.test(trimmed)) return [];
-
-    const driveId = extractGoogleDriveFileId(trimmed);
-    if (driveId) {
-        return [
-            `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`,
-            `https://lh3.googleusercontent.com/d/${driveId}`
-        ];
-    }
-
-    return [trimmed];
+export {
+    isBase64ImageUrl,
+    extractGoogleDriveFileId,
+    getPlayerPhotoCandidates
 };
 
 // --- CLIENT-SIDE TIMED URL CACHE (lightweight string metadata; avoids duplicate Drive entries & retains no Image DOM nodes) ---
@@ -319,33 +288,99 @@ export default function PlayerPhoto({
             </div>
 
             {allowExpand && isPreviewOpen && (
-                <Modal
+                <PhotoPreviewModal
                     isOpen={isPreviewOpen}
                     onClose={() => setIsPreviewOpen(false)}
-                    title={playerName}
-                    maxWidth="36rem"
-                    theme="dark"
-                    className="player-photo-preview-modal"
-                >
-                    <div className="player-photo__modal-body">
-                        <div className="player-photo__modal-frame">
+                    player={player}
+                    playerName={playerName}
+                    initialSrc={activeSrc}
+                />
+            )}
+        </>
+    );
+}
+
+/**
+ * Shared full-resolution Modal preview. Loads high-res candidates only when opened.
+ * Stops click/keydown propagation across React portals so parent cards/rows do not fire.
+ */
+export function PhotoPreviewModal({
+    isOpen,
+    onClose,
+    player,
+    playerName: explicitName,
+    rawUrl: explicitRawUrl,
+    initialSrc = ''
+}) {
+    const rawUrl = explicitRawUrl !== undefined ? explicitRawUrl : player?.photoUrl;
+    const playerName = explicitName || player?.name || 'Player';
+
+    const candidates = useMemo(() => {
+        const list = [...getPlayerPhotoCandidates(rawUrl)];
+        if (initialSrc && !list.includes(initialSrc)) {
+            list.push(initialSrc);
+        }
+        return list;
+    }, [rawUrl, initialSrc]);
+
+    const [candidateIndex, setCandidateIndex] = useState(0);
+    const [hasError, setHasError] = useState(false);
+
+    useEffect(() => {
+        setCandidateIndex(0);
+        setHasError(false);
+    }, [rawUrl, initialSrc, isOpen]);
+
+    if (!isOpen) return null;
+
+    const activeSrc = candidates[Math.min(candidateIndex, Math.max(candidates.length - 1, 0))] || '';
+
+    const handleError = () => {
+        if (candidateIndex + 1 < candidates.length) {
+            setCandidateIndex(prev => prev + 1);
+        } else {
+            setHasError(true);
+        }
+    };
+
+    const stopBubble = (e) => {
+        e.stopPropagation();
+    };
+
+    return (
+        <span onClick={stopBubble} onKeyDown={stopBubble}>
+            <Modal
+                isOpen={isOpen}
+                onClose={onClose}
+                title={playerName}
+                maxWidth="36rem"
+                theme="dark"
+                className="player-photo-preview-modal"
+            >
+                <div className="player-photo__modal-body">
+                    <div className="player-photo__modal-frame">
+                        {activeSrc && !hasError ? (
                             <img
                                 src={activeSrc}
                                 alt={playerName}
                                 className="player-photo__modal-img"
-                                onError={handleImageError}
+                                onError={handleError}
                                 referrerPolicy="no-referrer"
                             />
-                        </div>
-                        {(player?.role || player?.category) && (
-                            <div className="player-photo__modal-meta">
-                                {[player?.category, player?.role].filter(Boolean).join(' • ')}
+                        ) : (
+                            <div className="player-photo__placeholder" style={{ minHeight: '220px' }}>
+                                <DefaultPlayerAvatarIcon className="player-photo__placeholder-icon" />
                             </div>
                         )}
                     </div>
-                </Modal>
-            )}
-        </>
+                    {(player?.role || player?.category) && (
+                        <div className="player-photo__modal-meta">
+                            {[player?.category, player?.role].filter(Boolean).join(' • ')}
+                        </div>
+                    )}
+                </div>
+            </Modal>
+        </span>
     );
 }
 

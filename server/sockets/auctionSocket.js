@@ -105,7 +105,7 @@ const registerAuctionSockets = (io) => {
                 const updatedPlayer = await Player.findByIdAndUpdate(
                     playerId,
                     { isSold: false, isUnsold: false, soldTo: null, soldPrice: 0, soldAt: null, bidHistory: [] },
-                    { new: true }
+                    { returnDocument: 'after' }
                 ).lean();
 
                 if (updatedPlayer) {
@@ -301,7 +301,7 @@ const registerAuctionSockets = (io) => {
                 const updatedPlayer = await Player.findByIdAndUpdate(
                     pId, 
                     { isSold: false, isUnsold: true, soldTo: null, soldPrice: 0, soldAt: null, bidHistory: [] }, 
-                    { new: true }
+                    { returnDocument: 'after' }
                 ).lean();
 
                 if (updatedPlayer) {

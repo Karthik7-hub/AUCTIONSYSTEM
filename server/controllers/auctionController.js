@@ -71,7 +71,7 @@ const archiveAuction = async (req, res) => {
         const updated = await Auction.findByIdAndUpdate(
             auctionId,
             { isArchived: true, archivedAt: new Date() },
-            { new: true }
+            { returnDocument: 'after' }
         ).select('-accessCode');
         if (!updated) return res.status(404).json({ error: "Auction not found" });
 
@@ -91,7 +91,7 @@ const restoreAuction = async (req, res) => {
         const updated = await Auction.findByIdAndUpdate(
             auctionId,
             { isArchived: false, archivedAt: null },
-            { new: true }
+            { returnDocument: 'after' }
         ).select('-accessCode');
         if (!updated) return res.status(404).json({ error: "Auction not found" });
         res.json({ success: true, auction: updated });

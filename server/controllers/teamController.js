@@ -199,7 +199,7 @@ const updateTeam = async (req, res) => {
         if (req.body.logoText !== undefined) updatePayload.logoText = normalizeTeamLogo(req.body.logoText);
         if (req.body.photoUrl !== undefined) updatePayload.photoUrl = sanitizePhotoUrl(req.body.photoUrl);
 
-        const team = await Team.findByIdAndUpdate(req.params.id, updatePayload, { new: true });
+        const team = await Team.findByIdAndUpdate(req.params.id, updatePayload, { returnDocument: 'after' });
         if (!team) return res.status(404).json({ error: "Team not found" });
 
         // Sync into RAM engine cache

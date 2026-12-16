@@ -333,7 +333,7 @@ const updatePlayer = async (req, res) => {
             allowedUpdates.order = req.body.order;
         }
 
-        const player = await Player.findByIdAndUpdate(req.params.id, allowedUpdates, { new: true, runValidators: true });
+        const player = await Player.findByIdAndUpdate(req.params.id, allowedUpdates, { returnDocument: 'after', runValidators: true });
         if (!player) return res.status(404).json({ error: "Player not found" });
 
         // Sync into RAM engine cache
@@ -370,7 +370,7 @@ const deletePlayer = async (req, res) => {
                     $pull: { players: player._id }, 
                     $inc: { spent: -player.soldPrice } 
                 },
-                { new: true }
+                { returnDocument: 'after' }
             );
         }
         

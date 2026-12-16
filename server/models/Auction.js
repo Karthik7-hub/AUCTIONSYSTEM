@@ -39,9 +39,9 @@ const slugify = (text) => {
         .replace(/\-\-+/g, '-');            // Replace multiple - with single -
 };
 
-AuctionSchema.pre('save', async function (next) {
+AuctionSchema.pre('save', async function () {
     if (!this.isModified('name') && this.slug) {
-        return next();
+        return;
     }
 
     let baseSlug = slugify(this.name || 'tournament');
@@ -58,7 +58,6 @@ AuctionSchema.pre('save', async function (next) {
     }
 
     this.slug = uniqueSlug;
-    next();
 });
 
 AuctionSchema.index({ date: -1 });

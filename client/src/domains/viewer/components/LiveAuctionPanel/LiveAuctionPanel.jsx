@@ -1,7 +1,12 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import { warmPhotoCache } from '@domains/players';
 import OutcomeView from './components/OutcomeView/OutcomeView';
+import {
+    installAudioUnlockListeners,
+    preloadSoldHammerAudio,
+    stopSoldHammerAudio
+} from './components/OutcomeView/soldHammerAudio';
 import ActiveBiddingView from './components/ActiveBiddingView/ActiveBiddingView';
 import { PausedOverlay, IdleWaitingOverlay } from './components/StateOverlays/StateOverlays';
 import './LiveAuctionPanel.css';
@@ -16,9 +21,19 @@ const OUTCOME_EXPIRY_MS = 5 * 60 * 1000; // At most 5 minutes
  *   the previous SOLD / UNSOLD outcome remains displayed for at most 5 minutes,
  *   after which it transitions back to the idle waiting screen.
  */
-export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data }) {
+export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data, isTabActive = true }) {
     const playersList = data?.players || [];
     const teamsList = data?.teams || [];
+
+    // Preload MP3 hammer assets and ensure interaction unlock listeners are ready early
+    useEffect(() => {
+        const removeUnlock = installAudioUnlockListeners();
+        preloadSoldHammerAudio();
+        return () => {
+            removeUnlock();
+            stopSoldHammerAudio();
+        };
+    }, []);
 
     // Pre-warm and timed-cache team captain photographs for instant switching during live bidding
     useEffect(() => {
@@ -48,6 +63,23 @@ export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data }
     // Persistent outcome IDs/metadata across rounds (resolved dynamically from live maps so updates/deletions reflect immediately)
     const [lastOutcome, setLastOutcome] = useState(null);
 
+    // Track real-time SOLD transitions strictly so refresh / historical data / UNSOLD never triggers audio
+    const prevLiveStatusRef = useRef(liveState?.status || 'IDLE');
+    const lastAudioSaleKeyRef = useRef(
+        liveState?.status === 'SOLD' && liveState?.currentPlayerId
+            ? `${liveState.currentPlayerId}:${liveState.version ?? ''}`
+            : null
+    );
+    const [soldAudioTriggerKey, setSoldAudioTriggerKey] = useState(null);
+    const confettiIntervalRef = useRef(null);
+
+    const clearConfetti = useCallback(() => {
+        if (confettiIntervalRef.current) {
+            clearInterval(confettiIntervalRef.current);
+            confettiIntervalRef.current = null;
+        }
+    }, []);
+
     const resolvedOutcomePlayer = useMemo(
         () => (lastOutcome?.playerId ? getPlayer(lastOutcome.playerId) : null),
         [lastOutcome?.playerId, playerMap, playersList]
@@ -74,6 +106,42 @@ export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data }
             });
         }
     }, [liveState?.status, liveState?.currentPlayerId, currentPlayer, leadingTeam, liveState?.currentBid]);
+
+    // Detect genuine live Socket.IO transition into SOLD (never on page load, IDLE cache, or UNSOLD)
+    useEffect(() => {
+        const currentStatus = liveState?.status || 'IDLE';
+        const prevStatus = prevLiveStatusRef.current;
+        prevLiveStatusRef.current = currentStatus;
+
+        if (currentStatus !== 'SOLD') {
+            setSoldAudioTriggerKey(null);
+            clearConfetti();
+            if (currentStatus === 'ACTIVE' || currentStatus === 'IDLE' || currentStatus === 'UNSOLD') {
+                stopSoldHammerAudio();
+            }
+            return;
+        }
+
+        const pId = liveState?.currentPlayerId || currentPlayer?._id || currentPlayer?.id;
+        if (!pId) return;
+
+        const saleKey = `${pId}:${liveState?.version ?? ''}`;
+        if (prevStatus !== 'SOLD' && lastAudioSaleKeyRef.current !== saleKey) {
+            lastAudioSaleKeyRef.current = saleKey;
+            if (isTabActive) {
+                setSoldAudioTriggerKey(saleKey);
+            }
+        }
+    }, [liveState?.status, liveState?.currentPlayerId, liveState?.version, currentPlayer?._id, currentPlayer?.id, isTabActive, clearConfetti]);
+
+    // Stop active hammer sound if the viewer switches away from the Live Auction tab mid-sequence
+    useEffect(() => {
+        if (!isTabActive) {
+            setSoldAudioTriggerKey(null);
+            stopSoldHammerAudio();
+            clearConfetti();
+        }
+    }, [isTabActive, clearConfetti]);
 
     // Invalidate stale cached outcome immediately if its player was deleted/reset or winning team was deleted
     useEffect(() => {
@@ -140,35 +208,40 @@ export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data }
         }
     }, [lastOutcome]);
 
-    // Trigger celebration fireworks when player is SOLD
-    useEffect(() => {
-        if (liveState?.status === 'SOLD') {
-            const teamColor = leadingTeam?.color || '#22c55e';
-            const colors = [teamColor, '#22c55e', '#3b82f6', '#eab308', '#ffffff'];
+    // Cleanup confetti interval on unmount
+    useEffect(() => clearConfetti, [clearConfetti]);
 
-            // Initial center explosion burst
+    // Synchronize confetti cannon explosion with Strike #3 (1.800s SOLD reveal)
+    const handleFinalStrikeImpact = useCallback(() => {
+        if (typeof window === 'undefined' || liveState?.status !== 'SOLD') return;
+        clearConfetti();
+
+        const teamColor = leadingTeam?.color || '#22c55e';
+        const colors = [teamColor, '#22c55e', '#3b82f6', '#eab308', '#ffffff'];
+
+        try {
             confetti({
                 particleCount: 80,
                 spread: 90,
                 origin: { y: 0.6 },
-                colors: colors,
+                colors,
                 zIndex: 9999
             });
 
-            // Side confetti cannons for 2.5 seconds
             const duration = 2.5 * 1000;
             const end = Date.now() + duration;
 
-            const interval = setInterval(() => {
+            confettiIntervalRef.current = setInterval(() => {
                 if (Date.now() > end) {
-                    return clearInterval(interval);
+                    clearConfetti();
+                    return;
                 }
                 confetti({
                     particleCount: 5,
                     angle: 60,
                     spread: 55,
                     origin: { x: 0, y: 0.7 },
-                    colors: colors,
+                    colors,
                     zIndex: 9999
                 });
                 confetti({
@@ -176,14 +249,14 @@ export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data }
                     angle: 120,
                     spread: 55,
                     origin: { x: 1, y: 0.7 },
-                    colors: colors,
+                    colors,
                     zIndex: 9999
                 });
             }, 100);
-
-            return () => clearInterval(interval);
+        } catch {
+            // Ignore canvas errors in unsupported environments
         }
-    }, [liveState?.status, liveState?.currentPlayerId, leadingTeam?.color]);
+    }, [liveState?.status, leadingTeam?.color, clearConfetti]);
 
     // 1. Paused state
     if (liveState?.status === 'PAUSED') {
@@ -216,6 +289,8 @@ export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data }
                 leadingTeam={isSold ? leadingTeam : null}
                 isSold={isSold}
                 formattedPrice={formattedPrice}
+                audioTriggerKey={isSold ? soldAudioTriggerKey : null}
+                onFinalStrike={isSold ? handleFinalStrikeImpact : null}
             />
         );
     }
@@ -238,6 +313,7 @@ export default function LiveAuctionPanel({ liveState, playerMap, teamMap, data }
                 leadingTeam={resolvedOutcomeTeam}
                 isSold={lastOutcome.isSold}
                 formattedPrice={`₹${latestBid.toLocaleString('en-IN')}L`}
+                audioTriggerKey={null}
             />
         );
     }

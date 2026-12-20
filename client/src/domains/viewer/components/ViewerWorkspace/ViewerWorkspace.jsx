@@ -133,6 +133,7 @@ export default function ViewerWorkspace({ data, liveState, auctionId, config }) 
                                 config={config} 
                                 playerMap={playerMap}
                                 teamMap={teamMap}
+                                isTabActive={activeTab === 'live' && !isCompleted}
                             />
                         )}
                     </div>

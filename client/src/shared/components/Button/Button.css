@@ -20,6 +20,12 @@
   line-height: 1;
   position: relative;
   overflow: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn svg {
+  flex-shrink: 0;
 }
 
 /* Large CTA buttons */
@@ -90,6 +96,19 @@
   color: #ffffff;
   border-color: var(--danger);
   transform: translateY(-1px);
+}
+
+/* Warning — amber */
+.btn-warning {
+  background-color: var(--warning);
+  color: #090b16;
+  border-color: var(--warning);
+}
+
+.btn-warning:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.28);
 }
 
 /* Ghost — transparent */

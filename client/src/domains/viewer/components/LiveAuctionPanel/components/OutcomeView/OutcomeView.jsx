@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { PlayerSilhouette, PlayerPhoto } from '@domains/players';
 import OutcomeHammerGavel from './OutcomeHammerGavel';
 import OutcomeRubberStamp from './OutcomeRubberStamp';
+import { startHammerOutcomeTimeline } from './soldHammerAudio';
 import './OutcomeView.css';
 
 /**
@@ -11,8 +12,17 @@ import './OutcomeView.css';
  * 1. Desktop (>= 768px): 2-Card side-by-side showcase grid (Player on Left, Acquired & 3D Podium on Right)
  * 2. Mobile (< 768px): Unified portrait showcase card
  */
-export default function OutcomeView({ currentPlayer, leadingTeam, isSold, formattedPrice }) {
-    const [animationStage, setAnimationStage] = useState(1);
+export default function OutcomeView({
+    currentPlayer,
+    leadingTeam,
+    isSold,
+    formattedPrice,
+    audioTriggerKey = null,
+    onFinalStrike = null
+}) {
+    const [animationStage, setAnimationStage] = useState(0);
+    const onFinalStrikeRef = useRef(onFinalStrike);
+    onFinalStrikeRef.current = onFinalStrike;
 
     const teamNameFormatted = isSold && leadingTeam?.name ? leadingTeam.name.toUpperCase() : '';
     const basePriceVal = currentPlayer?.basePrice ?? 0;
@@ -21,23 +31,20 @@ export default function OutcomeView({ currentPlayer, leadingTeam, isSold, format
     const extractedFormatted = formattedPrice ? String(formattedPrice).replace(/[^0-9.]/g, '') : '';
     const rawPriceStr = extractedFormatted !== '' ? extractedFormatted : String(basePriceVal);
 
-    // Dynamic 5-Phase Hammer Impact Timeline:
-    // Hit 1 -> Hit 2 -> Hit 3 (Giant Stamp Slams) -> Hammer Disappears -> Final Glow
+    // Shared visual + Web Audio 3-strike timeline:
+    // 0.000s move -> 0.500s Hit 1 -> 0.992s Hit 2 -> 1.800s Dramatic Hit 3 + SOLD Stamp -> 2.250s exit -> 2.650s glow
     useEffect(() => {
-        const t1 = setTimeout(() => setAnimationStage(1), 100);
-        const t2 = setTimeout(() => setAnimationStage(2), 650);
-        const t3 = setTimeout(() => setAnimationStage(3), 1200);
-        const t4 = setTimeout(() => setAnimationStage(4), 1750);
-        const t5 = setTimeout(() => setAnimationStage(5), 2300);
+        const playAudio = Boolean(isSold && audioTriggerKey);
+        const { cleanup } = startHammerOutcomeTimeline({
+            playAudio,
+            onStageChange: setAnimationStage,
+            onFinalStrike: () => onFinalStrikeRef.current?.()
+        });
 
-        return () => {
-            clearTimeout(t1);
-            clearTimeout(t2);
-            clearTimeout(t3);
-            clearTimeout(t4);
-            clearTimeout(t5);
-        };
-    }, [currentPlayer?._id, isSold]);
+        return cleanup;
+    }, [currentPlayer?._id, isSold, audioTriggerKey]);
+
+    const hammerAnimationKey = `${currentPlayer?._id || 'player'}-${isSold ? 'sold' : 'unsold'}-${audioTriggerKey || 'silent'}`;
 
     const roleFormatted = (currentPlayer?.role || 'BATSMAN').toUpperCase();
     const categoryFormatted = (currentPlayer?.category || 'SET 3').toUpperCase();
@@ -124,6 +131,7 @@ export default function OutcomeView({ currentPlayer, leadingTeam, isSold, format
                                 stage={animationStage}
                                 rawPriceStr={rawPriceStr}
                                 isSold={isSold}
+                                animationKey={hammerAnimationKey}
                             />
                         </div>
                     </div>
@@ -194,6 +202,7 @@ export default function OutcomeView({ currentPlayer, leadingTeam, isSold, format
                             rawPriceStr={rawPriceStr}
                             isSold={isSold}
                             isThumbnail={false}
+                            animationKey={hammerAnimationKey}
                         />
                     </div>
 

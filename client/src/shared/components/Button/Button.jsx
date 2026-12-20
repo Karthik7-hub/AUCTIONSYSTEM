@@ -9,6 +9,7 @@ function Button({ children, variant = 'primary', type = 'button', onClick, class
         secondary: 'btn-secondary',
         success: 'btn-success',
         danger: 'btn-danger',
+        warning: 'btn-warning',
         disabled: 'btn-disabled'
     }[isCurrentlyDisabled ? 'disabled' : variant] || 'btn-primary';
 

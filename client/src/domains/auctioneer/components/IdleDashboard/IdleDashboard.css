@@ -47,7 +47,7 @@
 
 .idle-dashboard-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
     gap: var(--sp-6);
 }
 
@@ -217,4 +217,25 @@
     font-size: 1.75rem;
     font-weight: 800;
     line-height: 1;
+}
+
+@media (max-width: 767px) {
+    .live-player-header-card {
+        padding: var(--sp-4);
+        margin-bottom: var(--sp-3);
+        border-radius: var(--radius-xl);
+    }
+
+    .idle-header-title {
+        font-size: 1.125rem;
+    }
+
+    .idle-dashboard-grid {
+        gap: var(--sp-3);
+    }
+
+    .idle-card {
+        padding: var(--sp-4);
+        border-radius: var(--radius-xl);
+    }
 }

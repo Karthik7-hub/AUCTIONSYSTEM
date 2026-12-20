@@ -193,16 +193,16 @@
 .live-auction__rubber-stamp-container.stamp-slammed {
   opacity: 1;
   transform: translateX(-50%) rotate(-9deg) scale(1);
-  animation: giantStampSlam 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  animation: giantStampSlam 0.34s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
 @keyframes giantStampSlam {
   0% {
-    opacity: 0;
-    transform: translateX(-50%) rotate(-9deg) scale(2.2);
-    filter: blur(6px);
+    opacity: 0.45;
+    transform: translateX(-50%) rotate(-9deg) scale(1.9);
+    filter: blur(3px);
   }
-  65% {
+  50% {
     opacity: 1;
     transform: translateX(-50%) rotate(-9deg) scale(0.92);
     filter: blur(0px);
@@ -443,20 +443,20 @@
 .podium--sold .platform-pulse-3 { animation: platformImpactPulse3 0.5s ease-out; }
 
 @keyframes platformImpactPulse1 {
-  0%   { filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0)); }
-  35%  { filter: drop-shadow(0 0 30px rgba(34, 197, 94, 0.95)) drop-shadow(0 0 55px rgba(74, 222, 128, 0.6)); }
+  0%   { filter: drop-shadow(0 0 22px rgba(34, 197, 94, 0.85)); }
+  14%  { filter: drop-shadow(0 0 34px rgba(34, 197, 94, 1)) drop-shadow(0 0 60px rgba(74, 222, 128, 0.65)); }
   100% { filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0)); }
 }
 
 @keyframes platformImpactPulse2 {
-  0%   { filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0)); }
-  35%  { filter: drop-shadow(0 0 38px rgba(34, 197, 94, 1)) drop-shadow(0 0 70px rgba(74, 222, 128, 0.75)); }
+  0%   { filter: drop-shadow(0 0 26px rgba(34, 197, 94, 0.9)); }
+  14%  { filter: drop-shadow(0 0 42px rgba(34, 197, 94, 1)) drop-shadow(0 0 76px rgba(74, 222, 128, 0.8)); }
   100% { filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0)); }
 }
 
 @keyframes platformImpactPulse3 {
-  0%   { filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0)); }
-  35%  { filter: drop-shadow(0 0 60px rgba(34, 197, 94, 1)) drop-shadow(0 0 100px rgba(74, 222, 128, 0.95)); }
+  0%   { filter: drop-shadow(0 0 38px rgba(34, 197, 94, 0.95)); }
+  16%  { filter: drop-shadow(0 0 65px rgba(34, 197, 94, 1)) drop-shadow(0 0 110px rgba(74, 222, 128, 1)); }
   100% { filter: drop-shadow(0 0 30px rgba(34, 197, 94, 0.8)); }
 }
 
@@ -466,20 +466,20 @@
 .podium--unsold .platform-pulse-3 { animation: platformImpactPulseUnsold3 0.5s ease-out; }
 
 @keyframes platformImpactPulseUnsold1 {
-  0%   { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
-  35%  { filter: drop-shadow(0 0 30px rgba(239, 68, 68, 0.95)) drop-shadow(0 0 55px rgba(248, 113, 113, 0.6)); }
+  0%   { filter: drop-shadow(0 0 22px rgba(239, 68, 68, 0.85)); }
+  14%  { filter: drop-shadow(0 0 34px rgba(239, 68, 68, 1)) drop-shadow(0 0 60px rgba(248, 113, 113, 0.65)); }
   100% { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
 }
 
 @keyframes platformImpactPulseUnsold2 {
-  0%   { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
-  35%  { filter: drop-shadow(0 0 38px rgba(239, 68, 68, 1)) drop-shadow(0 0 70px rgba(248, 113, 113, 0.75)); }
+  0%   { filter: drop-shadow(0 0 26px rgba(239, 68, 68, 0.9)); }
+  14%  { filter: drop-shadow(0 0 42px rgba(239, 68, 68, 1)) drop-shadow(0 0 76px rgba(248, 113, 113, 0.8)); }
   100% { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
 }
 
 @keyframes platformImpactPulseUnsold3 {
-  0%   { filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
-  35%  { filter: drop-shadow(0 0 60px rgba(239, 68, 68, 1)) drop-shadow(0 0 100px rgba(248, 113, 113, 0.95)); }
+  0%   { filter: drop-shadow(0 0 38px rgba(239, 68, 68, 0.95)); }
+  16%  { filter: drop-shadow(0 0 65px rgba(239, 68, 68, 1)) drop-shadow(0 0 110px rgba(248, 113, 113, 1)); }
   100% { filter: drop-shadow(0 0 30px rgba(239, 68, 68, 0.8)); }
 }
 
@@ -495,12 +495,12 @@
 
 /* Impact Sparks */
 .live-auction__platform-sparks {
-  animation: sparksFade 0.45s ease-out forwards;
+  animation: sparksFade 0.42s ease-out forwards;
 }
 
 @keyframes sparksFade {
-  0%   { opacity: 0; transform: scale(0.7); }
-  35%  { opacity: 1; transform: scale(1.15); }
+  0%   { opacity: 0.95; transform: scale(0.92); }
+  18%  { opacity: 1; transform: scale(1.18); }
   100% { opacity: 0; transform: scale(1.45); }
 }
 
@@ -659,42 +659,68 @@
   transform-origin: 340px 167px;
 }
 
-/* 3-Beat Distinct Hit Cycles */
-.stage-0 .live-auction__hammer-arm-group,
-.stage-1 .live-auction__hammer-arm-group {
-  animation: hitAndRetract1 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+/* Synchronized 3-Strike Broadcast Timeline (2.250s total: 0.500s -> 0.992s -> 1.800s) */
+.hammer-animated .live-auction__hammer-arm-group {
+  animation: hammerThreeStrikes 2.25s linear forwards;
 }
 
-.stage-2 .live-auction__hammer-arm-group {
-  animation: hitAndRetract2 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+@keyframes hammerThreeStrikes {
+  0% {
+    transform: rotate(-4deg) translateY(-14px);
+    animation-timing-function: ease-out;
+  }
+  11.11% {
+    transform: rotate(-20deg) translateY(-24px);
+    animation-timing-function: cubic-bezier(0.55, 0.05, 0.85, 0.25);
+  }
+  /* Strike 1 impact at 0.500s (500 / 2250 = 22.22%) */
+  22.22% {
+    transform: rotate(28deg) translateY(12px);
+    animation-timing-function: ease-out;
+  }
+  30.00% {
+    transform: rotate(-13deg) translateY(-18px);
+    animation-timing-function: ease-in-out;
+  }
+  36.50% {
+    transform: rotate(-22deg) translateY(-26px);
+    animation-timing-function: cubic-bezier(0.55, 0.05, 0.85, 0.25);
+  }
+  /* Strike 2 impact at 0.992s (992 / 2250 = 44.09%) */
+  44.09% {
+    transform: rotate(30deg) translateY(14px);
+    animation-timing-function: ease-out;
+  }
+  53.00% {
+    transform: rotate(-16deg) translateY(-22px);
+    animation-timing-function: ease-out;
+  }
+  66.50% {
+    transform: rotate(-30deg) translateY(-34px);
+    animation-timing-function: ease-in-out;
+  }
+  72.50% {
+    transform: rotate(-31deg) translateY(-35px);
+    animation-timing-function: cubic-bezier(0.6, 0.02, 0.9, 0.2);
+  }
+  /* Strike 3 dramatic final impact at 1.800s (1800 / 2250 = 80.00%) */
+  80.00% {
+    transform: rotate(33deg) translateY(17px);
+    animation-timing-function: ease-out;
+  }
+  89.00% {
+    transform: rotate(-3deg) translateY(-8px);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: rotate(-6deg) translateY(-16px);
+  }
 }
 
-.stage-3 .live-auction__hammer-arm-group {
-  animation: hitAndRetract3 0.48s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes hitAndRetract1 {
-  0%   { transform: rotate(-4deg) translateY(-14px); }
-  25%  { transform: rotate(-16deg) translateY(-22px); }
-  60%  { transform: rotate(28deg) translateY(12px); }
-  80%  { transform: rotate(-2deg) translateY(-6px); }
-  100% { transform: rotate(-4deg) translateY(-14px); }
-}
-
-@keyframes hitAndRetract2 {
-  0%   { transform: rotate(-4deg) translateY(-14px); }
-  25%  { transform: rotate(-20deg) translateY(-26px); }
-  60%  { transform: rotate(30deg) translateY(14px); }
-  80%  { transform: rotate(-2deg) translateY(-8px); }
-  100% { transform: rotate(-4deg) translateY(-14px); }
-}
-
-@keyframes hitAndRetract3 {
-  0%   { transform: rotate(-4deg) translateY(-14px); }
-  25%  { transform: rotate(-24deg) translateY(-30px); }
-  60%  { transform: rotate(32deg) translateY(16px); }
-  82%  { transform: rotate(-3deg) translateY(-8px); }
-  100% { transform: rotate(-4deg) translateY(-14px); }
+.podium-arena--thumbnail .stage-1 .live-auction__hammer-arm-group,
+.podium-arena--thumbnail .stage-2 .live-auction__hammer-arm-group,
+.podium-arena--thumbnail .stage-3 .live-auction__hammer-arm-group {
+  transform: rotate(28deg) translateY(12px);
 }
 
 .podium--sold .stage-3 .live-auction__hammer-arm-group {

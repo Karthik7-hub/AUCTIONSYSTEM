@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Menu } from 'lucide-react';
+import { Menu, LogOut } from 'lucide-react';
 import Button from '@shared/components/Button';
 import ConfirmDialog from '@shared/components/ConfirmDialog';
 import AlertDialog from '@shared/components/AlertDialog';
@@ -71,6 +71,19 @@ export default function AuctioneerWorkspace({ data, socket, liveState, auctionId
     const isRoundOver = (liveState?.status === 'SOLD' || liveState?.status === 'UNSOLD') && !!currentPlayer;
     const leadingTeam = data.teams.find(t => t._id === liveState?.leadingTeamId);
 
+    const handleRequestExit = useCallback(() => {
+        showConfirm({
+            title: 'Exit Auction Console',
+            message: 'Are you sure you want to leave the live console? You can return anytime from the tournament dashboard.',
+            confirmText: 'Exit to Dashboard',
+            type: 'warning',
+            onConfirm: () => {
+                setIsSidebarOpen(false);
+                navigate(`/auction/${config?.slug || config?._id || auctionId}/setup`);
+            }
+        });
+    }, [showConfirm, navigate, config?.slug, config?._id, auctionId]);
+
     return (
         <div className={`admin-live-page ${theme === 'dark' ? 'theme-dark' : 'theme-light'}`}>
             {/* PAUSE OVERLAY */}
@@ -84,7 +97,7 @@ export default function AuctioneerWorkspace({ data, socket, liveState, auctionId
                 <div className="sidebar-backdrop" onClick={() => setIsSidebarOpen(false)} />
             )}
 
-            {/* FLOATING MENU TOGGLE */}
+            {/* FLOATING MENU TOGGLE (Desktop) */}
             {!isSidebarOpen && (
                 <div className="admin-live-page__menu-toggle animate-fade-in">
                     <Button
@@ -115,10 +128,40 @@ export default function AuctioneerWorkspace({ data, socket, liveState, auctionId
                 startPlayer={startPlayer}
                 navigate={navigate}
                 config={config}
+                theme={theme}
+                onRequestExit={handleRequestExit}
             />
 
             {/* 2. MAIN CONTENT AREA */}
             <main className="admin-live-page__main-content">
+                {/* COMPACT MOBILE TOP BAR */}
+                <div className="admin-live-page__mobile-topbar">
+                    <button
+                        type="button"
+                        onClick={() => setIsSidebarOpen(true)}
+                        className="admin-live-page__mobile-menu-btn"
+                        aria-label="Open Controls Menu"
+                    >
+                        <Menu className="w-4 h-4" />
+                        <span>Lists &amp; Teams</span>
+                        {!isCompleted && queuePlayers.length > 0 && (
+                            <span className="admin-live-page__mobile-count-pill">
+                                {queuePlayers.length}
+                            </span>
+                        )}
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={handleRequestExit}
+                        className="admin-live-page__mobile-exit-btn"
+                        aria-label="Exit Console"
+                    >
+                        <LogOut className="w-4 h-4" />
+                        <span>Exit</span>
+                    </button>
+                </div>
+
                 {isCompleted ? (
                     <TournamentCompletedView
                         onBackToDashboard={() => navigate(`/auction/${config?.slug || auctionId}/setup`)}

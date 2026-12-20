@@ -12,7 +12,8 @@ export default function OutcomeHammerGavel({
     rawPriceStr = '230',
     isSold = true,
     isThumbnail = false,
-    thumbStage = null
+    thumbStage = null,
+    animationKey = 'default'
 }) {
     const activeStage = isThumbnail && thumbStage !== null ? thumbStage : stage;
     const uid = useId().replace(/:/g, '_');
@@ -34,7 +35,9 @@ export default function OutcomeHammerGavel({
     const handleGradId = `handle3dGrad_${uid}`;
 
     return (
-        <div className={`live-auction__podium-arena ${isSold ? 'podium--sold' : 'podium--unsold'} ${isThumbnail ? 'podium-arena--thumbnail' : ''}`}>
+        <div
+            className={`live-auction__podium-arena ${isSold ? 'podium--sold' : 'podium--unsold'} ${isThumbnail ? 'podium-arena--thumbnail' : ''}`}
+        >
             
             {/* ========================================================
                 1. FIXED 3D PODIUM PLATFORM & 3D PRICE / PASSED TEXT
@@ -168,7 +171,7 @@ export default function OutcomeHammerGavel({
 
                     {/* PERIMETER IMPACT SHOCKWAVES & SPARKS (Hits #1, #2, #3) */}
                     {activeStage >= 1 && activeStage <= 3 && (
-                        <g className={`live-auction__platform-sparks burst-stage-${activeStage}`}>
+                        <g key={`sparks-${activeStage}`} className={`live-auction__platform-sparks burst-stage-${activeStage}`}>
                             <ellipse cx="180" cy="120" rx="155" ry="36" stroke={primaryColor} strokeWidth="4" />
                             <ellipse cx="180" cy="120" rx="168" ry="40" stroke={midColor} strokeWidth="2.5" strokeDasharray="8 6" />
                             
@@ -199,8 +202,9 @@ export default function OutcomeHammerGavel({
                ======================================================== */}
             <div className={`live-auction__hammer-interactive-layer ${activeStage >= 4 ? 'hammer-disappeared' : 'hammer-visible'}`}>
                 <svg
+                    key={isThumbnail ? 'thumb' : animationKey}
                     viewBox="0 0 380 220"
-                    className={`live-auction__hammer-svg stage-${activeStage}`}
+                    className={`live-auction__hammer-svg ${!isThumbnail ? 'hammer-animated' : ''} stage-${activeStage}`}
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
                 >
